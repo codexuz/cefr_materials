@@ -8,7 +8,7 @@ import pymupdf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_article_book as A  # noqa: E402
 
-BOOK = os.path.join(A.ROOT, "CEFR_Article_Book.pdf")
+BOOK = os.path.join(A.ROOT, A.OUT_NAME)
 
 fails, notes = [], []
 
@@ -35,31 +35,56 @@ def main():
     check(n == A.DEFAULT_COUNT, f"{n} articles loaded")
     check(doc.page_count == 2 + per * n + 1,
           f"{doc.page_count} pages = cover + contents + {n} x {per} + back cover")
-    check(len(toc) == 2 + 2 * n + 1, f"bookmarks: {len(toc)}")
+    check(len(toc) == 2 + 3 * n + 1, f"bookmarks: {len(toc)}")
     check({(round(p.rect.width), round(p.rect.height)) for p in doc} == {(595, 842)}, "every page is A4")
 
     openers = [e[2] for e in toc if e[0] == 1 and re.match(r"\d\d ", e[1])]
     check(openers == [3 + per * i for i in range(n)], f"articles open every {per} pages from page 3")
 
-    # --- speaking and essay questions after every article -------------------
-    questions, _ = A.load_questions(arts)
-    missing_q = []
+    # --- exercise pages after every article -------------------------------
+    exercises, _ = A.load_exercises(arts)
+    missing, unshuffled, overflow = [], [], []
     for i, p in enumerate(openers, 1):
-        qtext = tight(doc[p + 1].get_text())
-        for s in questions[i]["speaking"] + [questions[i]["essay"]]:
-            if tight(s) not in qtext:
-                missing_q.append(f"{i}:{s[:30]}")
-        if "speaking" not in qtext or "essay" not in qtext:
-            missing_q.append(f"{i}:labels")
-    check(not missing_q, f"3 speaking questions + 1 essay after every article ({len(missing_q)} missing)"
-          + ("" if not missing_q else f": {missing_q[:4]}"))
-    over = []
-    for i, p in enumerate(openers, 1):
-        essay_top = A.WRITE_TOP - 128
-        bottom = max((b[3] for b in doc[p + 1].get_text("blocks") if 80 < b[1] < essay_top), default=0)
-        if bottom > essay_top - 4:
-            over.append(i)
-    check(not over, f"speaking questions clear the essay block ({len(over)} overlapping)")
+        ex = exercises[i]
+        tr, sh, ide = (doc[p + k] for k in (1, 2, 3))      # 0-based: opener is p - 1
+        tr_t, sh_t, id_t = (tight(pg.get_text()) for pg in (tr, sh, ide))
+        if "translation" not in tr_t or "shuffledsentences" not in sh_t or "writingtask2" not in id_t:
+            missing.append(f"{i}:labels")
+        for j, (uz, en) in enumerate(ex["sentences"], 1):
+            if tight(uz) not in tr_t:
+                missing.append(f"{i}:uz{j}")
+            mixed = A.shuffled(en, f"{i}-{j}")
+            if tight("/".join(mixed)) not in sh_t:
+                missing.append(f"{i}:mix{j}")
+            if mixed == [c.strip() for c in en.split(" / ")]:
+                unshuffled.append(f"{i}:{j}")
+        for en, uz in ex["vocabulary"]:
+            if tight(en) not in sh_t or tight(uz) not in sh_t:
+                missing.append(f"{i}:vocab {en}")
+        for idea in ex["ideas"]:
+            for part in ("title", "main", "think", "explain"):
+                if tight(idea[part]) not in id_t:
+                    missing.append(f"{i}:idea {idea['title'][:20]}")
+        if tight(ex["essay"]) not in id_t:
+            missing.append(f"{i}:essay")
+        # nothing runs past the text box (it ends at 792pt, above the folio)
+        for pg in (tr, sh, ide):
+            if any(b[3] > 793 and b[1] < 800 for b in pg.get_text("blocks")):
+                overflow.append(i)
+    check(not missing, f"every sentence, vocabulary pair, idea and essay printed ({len(missing)} missing)"
+          + ("" if not missing else f": {missing[:5]}"))
+    check(not unshuffled, f"every shuffled sentence is out of order ({len(unshuffled)} in order)")
+    check(not overflow, f"exercise pages keep inside their text box ({len(overflow)} overflowing)")
+
+    # --- the book names the centre, and no exam ------------------------------
+    # the Telegram handle is the channel's address, not wording, so leave it out
+    all_raw = re.sub(re.escape(A.TELEGRAM), "", " ".join(pg.get_text() for pg in doc), flags=re.I)
+    exam_words = sorted({w for w in ("CEFR", "Multilevel")
+                         if re.search(rf"{w}", all_raw, re.I)})
+    check(not exam_words, f"no CEFR or Multilevel wording ({exam_words or 'none'})")
+    centre = tight(A.BOOK_TITLE)
+    check(centre in tight(doc[0].get_text()) and centre in tight(doc[-1].get_text()),
+          f"{A.BOOK_TITLE} named on cover and back")
 
     # --- Telegram QR on the cover and the back -------------------------------
     try:
@@ -118,9 +143,6 @@ def main():
     check(not other_level, f"only the B2 version is used ({len(other_level)} with B1 text)")
     check(not strays, f"body text and glossary keep to their columns ({len(strays)} strays)"
           + ("" if not strays else f": {strays[:4]}"))
-
-    all_text = tight("".join(p.get_text() for p in doc))
-    check("tarjima" not in all_text, "no Uzbek translation section")
 
     # palette: every vector fill is dodgerblue, an accent, ink/grey, paper or white
     allowed = {A.BLUE, A.INK, A.BODY, A.GREY, A.GREY_SOFT, A.HAIR, A.PAPER, A.HAIR_PAPER,

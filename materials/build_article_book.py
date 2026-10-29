@@ -1,8 +1,10 @@
 """
-CEFR Article Book builder -- B2 readings with a glossary.
+Article Book builder -- B2 readings with a glossary and exercises.
 
-An editorial reader built from the first N article exports (default 10),
-using only each article's B2 version. Each article is a two-page spread:
+An editorial reader built from the first N article exports (default 20),
+using only each article's B2 version, for Impulse Learning Center. It names
+no exam, so it serves IELTS and Multilevel students alike. Each article takes
+five pages:
 
     opener   the article's photograph in high-contrast black and white, set in
              one of five magazine layouts -- a colour band across the photo, a
@@ -10,7 +12,12 @@ using only each article's B2 version. Each article is a two-page spread:
              split between photo and colour, or a photo grid with a title block
     reading  the text in a serif column opened by a giant initial, a solid
              pull-quote block, its key terms underlined, and a numbered
-             glossary of those terms in a paper-toned panel on the right
+             glossary of those terms in a panel tinted with its accent
+    exercises three worksheet pages in the style of the centre's Writing
+             Task 2 handouts: (1) translate eight Uzbek sentences into
+             English, (2) rebuild the same ideas from shuffled chunks, with an
+             English-Uzbek vocabulary table, (3) develop three essay ideas,
+             ending on the Writing Task 2 question
 
 Colour: dodgerblue (#1E90FF) leads on every page; each article also carries
 one secondary accent (coral, saffron or mint, cycled) for its outline number,
@@ -21,14 +28,17 @@ drawn here as SVG/CSS; nothing is fetched at build time.
 If gen_article_images.py has produced an illustration for an article, it is
 used in place of the photograph.
 
+The exercises live in article_exercises.json.
+
 Output:
-    CEFR_Article_Book.pdf
+    Impulse_Article_Book.pdf
 """
 import glob
 import html as htmlmod
 import json
 import math
 import os
+import random
 import re
 import subprocess
 import sys
@@ -47,11 +57,12 @@ ILLUS_DIR = os.path.join(MEDIA, "article-illustrations")
 BUILD = os.path.join(ROOT, "_build_articles")
 MONO = os.path.join(BUILD, "mono")
 
-QUESTIONS_FILE = os.path.join(ROOT, "article_questions.json")
+EXERCISES_FILE = os.path.join(ROOT, "article_exercises.json")
 TELEGRAM = "cefr_impulse"
 TELEGRAM_URL = f"https://t.me/{TELEGRAM}"
 
-BOOK_TITLE = "Multilevel Articles"
+BOOK_TITLE = "Impulse Learning Center"
+OUT_NAME = "Impulse_Article_Book.pdf"
 LEVEL = "B2"
 LEVEL_NAME = "Upper-Intermediate"
 DEFAULT_COUNT = 20
@@ -285,22 +296,22 @@ def pull_quote(art):
     return good[0] if good else ""
 
 
-def load_questions(arts):
-    """Speaking and essay questions per article, from article_questions.json.
-    Each entry names its article, so a reordered export cannot pick up
-    another article's questions."""
-    with open(QUESTIONS_FILE, encoding="utf-8") as f:
+def load_exercises(arts):
+    """Exercises and essay per article, from article_exercises.json. Each
+    entry names its article, so a reordered export cannot pick up another
+    article's exercises."""
+    with open(EXERCISES_FILE, encoding="utf-8") as f:
         data = json.load(f)
     out = {}
     for n, art in enumerate(arts, 1):
         q = data["articles"].get(str(n))
         if not q:
-            raise RuntimeError(f"article_questions.json has no entry for article {n}")
+            raise RuntimeError(f"article_exercises.json has no entry for article {n}")
         if q["title"].strip().lower() != title_of(art).lower():
-            raise RuntimeError(f"article {n} is '{title_of(art)}' but its questions are "
+            raise RuntimeError(f"article {n} is '{title_of(art)}' but its exercises are "
                                f"for '{q['title']}'")
         out[n] = q
-    return out, data.get("essay_words", 200)
+    return out, data.get("essay_words", 250)
 
 
 def credit_line(art):
@@ -485,51 +496,100 @@ def reading_page(art, n, page_no, fit):
 
 
 # --------------------------------------------------------------------------- #
-# Questions page
+# Exercise pages
 # --------------------------------------------------------------------------- #
-WRITE_TOP, WRITE_BOTTOM, LINE_GAP = 512, 786, 23.0
+RUBRIC = ("Give reasons for your answer and include relevant examples from your own "
+          "knowledge or experience.")
 
 
-def questions_page(art, n, page_no, q, essay_words):
-    img = mono(source_image(art, n), n)
-    ac, on = accent(n)
-    cx, cy, r = 478, 196, 72
-    photo = ""
-    if img:
-        photo = (f'<clipPath id="qc{n}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
-                 f'<image href="{img}" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" '
-                 f'preserveAspectRatio="xMidYMid slice" clip-path="url(#qc{n})"/>')
-    lines = "".join(
-        f'<line x1="{M + 12}" y1="{y:.1f}" x2="{W - M}" y2="{y:.1f}" stroke="{HAIR}" stroke-width="0.7"/>'
-        for y in [WRITE_TOP + i * LINE_GAP for i in range(int((WRITE_BOTTOM - WRITE_TOP) / LINE_GAP) + 1)])
-    art_svg = (f'<rect x="{W - 22}" y="0" width="22" height="118" fill="{ac}"/>'
-               + f'<rect x="{W - 22}" y="118" width="22" height="40" fill="{BLUE}"/>'
-               + f'<circle cx="{cx}" cy="{cy}" r="{r + 14}" fill="none" stroke="{ac}" '
-                 f'stroke-width="1.4" stroke-dasharray="2 5"/>'
-               + photo
-               + f'<circle cx="{cx - r + 8}" cy="{cy + r - 6}" r="15" fill="{BLUE}"/>'
-               + dots(cx + 20, cy + r + 22, 5, 2, 12, 1.5, ac, 1)
-               + f'<rect x="{M}" y="{WRITE_TOP - 1}" width="3" height="{WRITE_BOTTOM - WRITE_TOP + 2}" fill="{ac}"/>'
-               + lines)
-    qs = "".join(f'<div class="sq-row"><span class="sq-n" style="color:{ac}">{i}</span>'
-                 f'<span class="sq-t">{esc(t)}</span></div>'
-                 for i, t in enumerate(q["speaking"], 1))
-    terms = [w for w, _ in ordered_glossary(art)][:5]
-    chips = "".join(f'<span class="chip">{esc(t)}</span>' for t in terms)
+def shuffled(chunks, seed):
+    """The chunks of a sentence in a fixed shuffled order that is never the
+    correct one. Seeded, so every build prints the same order."""
+    parts = [c.strip() for c in chunks.split(" / ")]
+    order = parts[:]
+    rng = random.Random(seed)
+    while order == parts:
+        rng.shuffle(order)
+    return order
+
+
+def write_lines(count):
+    return '<i class="wl"></i>' * count
+
+
+def ex_head(num, name, task, ac):
+    return (f'<div class="ex-h"><i class="bar" style="background:{ac}"></i>'
+            f'<span class="ex-n" style="color:{ac}">Exercise {num}</span>'
+            f'<span class="ex-t">{esc(name)}</span></div>'
+            f'<p class="ex-task"><b>Task:</b> {esc(task)}</p>')
+
+
+def ex_page(art, n, page_no, label, key, inner, fit):
+    """One exercise page: the reading page's header and edge bars around a
+    text box that the fit pass shrinks only if it has to."""
+    ac, _ = accent(n)
+    k = fit.get(key, {}).get("k", 1)
     return f"""
 <section class="sheet">
-  {svg(art_svg)}
+  {svg(f'<rect x="{W - 22}" y="0" width="22" height="118" fill="{ac}"/>'
+       + f'<rect x="{W - 22}" y="118" width="22" height="40" fill="{BLUE}"/>')}
   <header class="rhead"><i class="sq"></i><span class="rn">{n:02d}</span>
-    <span class="rt">{esc(title_of(art))}</span><span class="rl">Speaking · Writing</span></header>
-  <div class="q-label" style="top:84pt"><i class="bar" style="background:{ac}"></i>Speaking
-    <span>Discuss with a partner</span></div>
-  <div class="sp">{qs}
-    <div class="try"><span class="try-l">Try to use</span>{chips}</div></div>
-  <div class="essay" style="top:{WRITE_TOP - 128}pt">
-    <div class="e-label">Essay<span>· about {essay_words} words</span></div>
-    <p>{esc(q["essay"])}</p></div>
+    <span class="rt">{esc(title_of(art))}</span><span class="rl">{label}</span></header>
+  <article class="ws" data-fit="{key}" style="--k:{k}">{inner}</article>
   {folio(page_no)}
 </section>"""
+
+
+def translation_page(art, n, page_no, ex, fit):
+    ac, _ = accent(n)
+    rows = "".join(
+        f'<div class="it"><span class="no" style="color:{ac}">{i}</span><div class="it-b">'
+        f'<p class="uz">{esc(uz)}</p>{write_lines(2)}</div></div>'
+        for i, (uz, _) in enumerate(ex["sentences"], 1))
+    inner = ex_head(1, "Translation", "Translate the sentences into English. Try to use "
+                    "appropriate vocabulary and linking words.", ac) + rows
+    return ex_page(art, n, page_no, "Language practice", f"tr-{n}", inner, fit)
+
+
+def shuffle_page(art, n, page_no, ex, fit):
+    ac, _ = accent(n)
+    rows = ""
+    for i, (_, en) in enumerate(ex["sentences"], 1):
+        mix = '<span class="sl">/</span>'.join(esc(c) for c in shuffled(en, f"{n}-{i}"))
+        rows += (f'<div class="it"><span class="no" style="color:{ac}">{i}</span><div class="it-b">'
+                 f'<p class="mix">{mix}</p>{write_lines(1)}</div></div>')
+    panel, rule = glossary_colours(n)
+    vocab_rows = "".join(f'<div class="v-row"><span class="v-en">{esc(en)}</span>'
+                         f'<span class="v-uz">{esc(uz)}</span></div>' for en, uz in ex["vocabulary"])
+    inner = (ex_head(2, "Shuffled sentences", "Put the words in the correct order to make "
+                     "grammatically correct sentences.", ac) + rows
+             + f'<div class="vocab" style="background:{panel};--rule:{rule}">'
+               f'<div class="v-h">Useful vocabulary<i class="gbar" style="background:{ac}"></i></div>'
+               f'<div class="v-row v-cols"><span class="v-en">English</span>'
+               f'<span class="v-uz">O‘zbekcha</span></div>{vocab_rows}</div>')
+    return ex_page(art, n, page_no, "Language practice", f"sh-{n}", inner, fit)
+
+
+def ideas_page(art, n, page_no, ex, essay_words, fit):
+    ac, _ = accent(n)
+    ideas = ""
+    for j, idea in enumerate(ex["ideas"], 1):
+        chips = "".join(f'<span class="chip">{esc(t.strip())}</span>'
+                        for t in idea["language"].split(";"))
+        ideas += (f'<div class="idea"><div class="id-h"><span class="id-n" style="color:{ac}">'
+                  f'Idea {j}</span><span class="id-t">{esc(idea["title"])}</span></div>'
+                  f'<p class="id-p"><b>Main idea:</b> {esc(idea["main"])}</p>'
+                  f'<p class="id-p"><b>Think about:</b> {esc(idea["think"])}</p>'
+                  f'<p class="id-p"><b>Your explanation:</b> {esc(idea["explain"])}</p>'
+                  f'<div class="id-l"><span class="try-l">Useful language</span>{chips}</div>'
+                  f'{write_lines(3)}</div>')
+    inner = (ex_head(3, "Ideas → Explanation", "Each statement gives you an essay idea. Explain "
+                     "it in 2–3 sentences, using the questions and the useful language.", ac)
+             + ideas
+             + f'<div class="wt2"><div class="e-label">Writing Task 2<span>· at least '
+               f'{essay_words} words</span></div><p>{esc(ex["essay"])}</p>'
+               f'<p class="rub">{RUBRIC}</p></div>')
+    return ex_page(art, n, page_no, "Writing Task 2", f"id-{n}", inner, fit)
 
 
 # --------------------------------------------------------------------------- #
@@ -551,10 +611,10 @@ def back_page(arts):
     return f"""
 <section class="sheet back">
   {svg(shapes)}
-  <div class="bk-kicker"><i class="sq" style="background:#fff"></i>Multilevel · CEFR · {LEVEL} {LEVEL_NAME}</div>
+  <div class="bk-kicker"><i class="sq" style="background:#fff"></i>{BOOK_TITLE}</div>
   <div class="bk-word">KEEP<br>READ–<br>ING.</div>
-  <p class="bk-about">{len(arts)} articles, each with a glossary, speaking questions and an essay task.
-    More readings, mock tests and exam tips every week on our Telegram channel.</p>
+  <p class="bk-about">{len(arts)} articles, each with a glossary, three exercises and a Writing Task 2
+    essay. More readings, mock tests and exam tips every week on our Telegram channel.</p>
   <div class="bk-tg" style="left:{qx + qs + 28}pt;top:{qy + 14}pt">
     <div class="bk-tg-l">Join us on Telegram</div>
     <div class="bk-tg-h">@{TELEGRAM}</div>
@@ -577,7 +637,7 @@ def cover_page(arts):
         if k == 4:
             tiles += (f'<div class="cv-block" style="left:{x:.1f}pt;top:{y:.1f}pt;width:{gw:.1f}pt;'
                       f'height:{gh}pt"><span class="cbn">{len(arts)}</span>'
-                      f'<span class="cbt">{LEVEL} readings<br>with glossary</span></div>')
+                      f'<span class="cbt">{LEVEL} readings<br>with exercises</span></div>')
         else:
             tiles += img_box(next(photos, ""), round(x, 1), round(y, 1), round(gw, 1), gh)
     coral, saffron, mint = ACCENTS[0][0], ACCENTS[1][0], ACCENTS[2][0]
@@ -593,11 +653,11 @@ def cover_page(arts):
     return f"""
 <section class="sheet">
   {svg(shapes)}
-  <div class="cv-kicker"><i class="sq" style="background:{coral}"></i>Multilevel · CEFR · {LEVEL} {LEVEL_NAME}</div>
+  <div class="cv-kicker"><i class="sq" style="background:{coral}"></i>{BOOK_TITLE} · {LEVEL} {LEVEL_NAME}</div>
   <div class="cv-word">ARTI–<br><span class="acc">CLES</span></div>
   <div class="cv-qr" style="left:{W - M - 96}pt;top:226pt;width:96pt">Telegram<br><b>@{TELEGRAM}</b></div>
   {tiles}
-  <div class="cv-foot"><span>{len(arts)} readings · a glossary with every article</span>
+  <div class="cv-foot"><span>{len(arts)} readings · glossary, exercises and an essay</span>
     <span>{LEVEL} · {LEVEL_NAME}</span></div>
 </section>"""
 
@@ -629,7 +689,7 @@ def contents_page(arts, page_map):
        + f'<circle cx="{M + 290}" cy="236" r="16" fill="{saffron}"/>')}
   <div class="c-word">CONT–<br><span class="acc">ENTS</span></div>
   <div class="c-note">{len(arts)} articles at {LEVEL} · {LEVEL_NAME}.<br>
-    Each opens on a photograph, comes with a glossary,<br>and ends with speaking and essay questions.</div>
+    Each opens on a photograph, comes with a glossary,<br>and ends with three exercises and a Writing Task 2 essay.</div>
   <div class="{list_cls}">{rows}</div>
   {folio(2)}
 </section>"""
@@ -740,32 +800,59 @@ h1.t-white {{ color: #fff; }}
 .gcrop img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
 .gcrop .gsq {{ position: absolute; left: 0; bottom: 0; width: 26pt; height: 26pt; }}
 
-/* ---------- questions page ---------- */
-.q-label {{ position: absolute; left: {M}pt; font-family: 'Display'; font-size: 15pt; letter-spacing: 2.4pt;
-  text-transform: uppercase; color: {INK}; font-variation-settings: 'wght' 700; display: flex;
-  align-items: center; gap: 9pt; }}
-.q-label .bar {{ display: inline-block; width: 22pt; height: 4pt; }}
-.q-label span {{ font-size: 7.4pt; letter-spacing: 1.8pt; color: {GREY_SOFT};
-  font-variation-settings: 'wght' 500; margin-left: 4pt; }}
-.sp {{ position: absolute; left: {M}pt; top: 112pt; width: 344pt; }}
-.sq-row {{ display: flex; gap: 14pt; align-items: baseline; padding: 11pt 0 12pt;
-  border-top: 0.6pt solid {HAIR}; }}
-.sq-row:first-child {{ border-top: 0.7pt solid {INK}; }}
-.sq-n {{ flex: none; width: 20pt; font-family: 'Display'; font-size: 30pt; line-height: 24pt;
-  font-variation-settings: 'wght' 700, 'wdth' 78; }}
-.sq-t {{ font-family: 'Serif'; font-size: 13.6pt; line-height: 19.4pt; color: {INK}; }}
-.try {{ margin-top: 14pt; width: {W - 2 * M}pt; display: flex; flex-wrap: wrap; gap: 5pt 6pt; align-items: center; }}
-.try-l {{ font-family: 'Display'; font-size: 7.2pt; letter-spacing: 1.8pt; text-transform: uppercase;
-  color: {GREY}; margin-right: 4pt; }}
-.chip {{ font-family: 'Display'; font-size: 8.4pt; color: {INK}; border: 0.8pt solid {BLUE};
-  padding: 2.4pt 7pt 2pt; border-radius: 10pt; font-variation-settings: 'wght' 500; }}
-.essay {{ position: absolute; left: {M}pt; width: {W - 2 * M}pt; height: 106pt; background: {BLUE};
-  color: #fff; padding: 16pt 20pt; }}
-.e-label {{ font-family: 'Display'; font-size: 15pt; letter-spacing: 2.4pt; text-transform: uppercase;
+/* ---------- exercise pages ---------- */
+.ws {{ position: absolute; left: {M}pt; top: 82pt; width: {W - 2 * M}pt; height: 710pt; overflow: hidden;
+  display: flex; flex-direction: column; }}
+.ex-h {{ display: flex; align-items: center; gap: 9pt; font-family: 'Display'; text-transform: uppercase;
+  font-variation-settings: 'wght' 700; padding-bottom: {K(7)}; border-bottom: 0.7pt solid {INK}; }}
+.ex-h .bar {{ display: inline-block; width: 22pt; height: 4pt; }}
+.ex-n {{ font-size: {K(9)}; letter-spacing: 2pt; }}
+.ex-t {{ font-size: {K(15)}; letter-spacing: 2.2pt; color: {INK}; }}
+.ex-task {{ margin: {K(7)} 0 {K(4)}; font-style: italic; font-size: {K(9.6)}; line-height: {K(13.6)}; color: {GREY}; }}
+.ex-task b {{ font-style: normal; color: {INK}; }}
+.it {{ display: flex; gap: 12pt; padding-top: {K(8)}; }}
+.no {{ flex: none; width: 14pt; font-family: 'Display'; font-size: {K(15)}; line-height: {K(15.4)};
+  font-variation-settings: 'wght' 700, 'wdth' 80; }}
+.it-b {{ flex: 1; min-width: 0; }}
+.uz {{ margin: 0; font-size: {K(11.2)}; line-height: {K(15.4)}; color: {INK}; }}
+.mix {{ margin: 0; font-family: 'Display'; font-size: {K(10.6)}; line-height: {K(15.4)}; color: {INK};
+  font-variation-settings: 'wght' 450; }}
+.mix .sl {{ color: {BLUE}; margin: 0 {K(5)}; font-variation-settings: 'wght' 700; }}
+.wl {{ display: block; height: {K(24)}; border-bottom: 0.7pt solid {HAIR}; }}
+.vocab {{ margin-top: auto; padding: {K(12)} {K(16)} {K(10)}; }}
+.v-h {{ font-family: 'Serif'; font-style: italic; font-weight: 700; font-size: {K(17)}; line-height: {K(20)};
+  color: {INK}; }}
+.v-h .gbar {{ margin: {K(6)} 0 {K(4)}; }}
+.v-row {{ display: flex; gap: 14pt; padding: {K(3.6)} 0; border-top: 0.6pt solid var(--rule); }}
+.v-row.v-cols {{ border-top: 0; font-family: 'Display'; font-size: {K(7)}; letter-spacing: 1.8pt;
+  text-transform: uppercase; color: {GREY}; }}
+.v-row.v-cols span {{ font: inherit; color: inherit; }}
+.v-en {{ flex: none; width: 44%; font-family: 'Serif'; font-weight: 700; font-size: {K(9.8)};
+  line-height: {K(12.6)}; color: {INK}; }}
+.v-uz {{ flex: 1; font-family: 'Display'; font-size: {K(9.4)}; line-height: {K(12.6)}; color: {BODY};
+  font-variation-settings: 'wght' 400; }}
+.idea {{ padding-top: {K(10)}; }}
+.id-h {{ display: flex; align-items: baseline; gap: 9pt; margin-bottom: {K(3)}; }}
+.id-n {{ font-family: 'Display'; font-size: {K(8.6)}; letter-spacing: 1.8pt; text-transform: uppercase;
   font-variation-settings: 'wght' 700; }}
-.e-label span {{ font-size: 7.6pt; letter-spacing: 1.6pt; margin-left: 8pt; opacity: .85;
+.id-t {{ font-family: 'Serif'; font-weight: 700; font-size: {K(12.4)}; line-height: {K(15)}; color: {INK}; }}
+.id-p {{ margin: 0; font-size: {K(9.6)}; line-height: {K(13.4)}; color: {BODY}; }}
+.id-p b {{ color: {INK}; }}
+.id-l {{ display: flex; flex-wrap: wrap; gap: {K(3.4)} 5pt; align-items: center; margin-top: {K(4.4)}; }}
+.try-l {{ font-family: 'Display'; font-size: {K(6.8)}; letter-spacing: 1.6pt; text-transform: uppercase;
+  color: {GREY}; margin-right: 3pt; }}
+.chip {{ font-family: 'Display'; font-size: {K(7.8)}; line-height: {K(10)}; color: {INK};
+  border: 0.8pt solid {BLUE}; padding: {K(1.8)} 6pt {K(1.4)}; border-radius: 10pt;
   font-variation-settings: 'wght' 500; }}
-.essay p {{ margin: 9pt 0 0; font-style: italic; font-size: 13pt; line-height: 18.6pt; }}
+.idea .wl {{ height: {K(21)}; }}
+.wt2 {{ margin-top: auto; background: {BLUE}; color: #fff; padding: {K(13)} {K(18)} {K(12)}; }}
+.e-label {{ font-family: 'Display'; font-size: {K(14)}; letter-spacing: 2.4pt; text-transform: uppercase;
+  font-variation-settings: 'wght' 700; }}
+.e-label span {{ font-size: {K(7.4)}; letter-spacing: 1.6pt; margin-left: 8pt; opacity: .85;
+  font-variation-settings: 'wght' 500; }}
+.wt2 p {{ margin: {K(6)} 0 0; font-style: italic; font-size: {K(11.4)}; line-height: {K(16)}; }}
+.wt2 p.rub {{ font-style: normal; font-family: 'Display'; font-size: {K(8.2)}; line-height: {K(11.4)};
+  opacity: .92; }}
 
 /* ---------- back cover ---------- */
 .sheet.back {{ background: {BLUE}; }}
@@ -859,7 +946,7 @@ def wrap(body, script=False):
             f'<body>{body}{FIT_JS if script else ""}</body></html>')
 
 
-PAGES_PER_ARTICLE = 3        # opener, reading, questions
+PAGES_PER_ARTICLE = 5        # opener, reading, three exercise pages
 
 
 def page_map_for(arts):
@@ -868,12 +955,13 @@ def page_map_for(arts):
 
 def book_body(arts, fit):
     pm = page_map_for(arts)
-    questions, essay_words = load_questions(arts)
+    exercises, essay_words = load_exercises(arts)
     out = cover_page(arts) + contents_page(arts, pm)
     for i, a in enumerate(arts):
-        n = i + 1
-        out += (opener_page(a, n, pm[i]) + reading_page(a, n, pm[i] + 1, fit)
-                + questions_page(a, n, pm[i] + 2, questions[n], essay_words))
+        n, p, ex = i + 1, pm[i], exercises[i + 1]
+        out += (opener_page(a, n, p) + reading_page(a, n, p + 1, fit)
+                + translation_page(a, n, p + 2, ex, fit) + shuffle_page(a, n, p + 3, ex, fit)
+                + ideas_page(a, n, p + 4, ex, essay_words, fit))
     return out + back_page(arts)
 
 
@@ -938,12 +1026,14 @@ def main():
     toc = [[1, "Cover", 1], [1, "Contents", 2]]
     for i, a in enumerate(arts):
         toc.append([1, f"{i + 1:02d} {title_of(a)}", pm[i]])
-        toc.append([2, "Speaking and essay", pm[i] + 2])
+        toc.append([2, "Exercises", pm[i] + 2])
+        toc.append([2, "Writing Task 2", pm[i] + 4])
     toc.append([1, "Back cover", doc.page_count])
     doc.set_toc(toc)
-    doc.set_metadata({"title": f"CEFR Articles — {LEVEL}", "author": BOOK_TITLE,
-                      "subject": f"{LEVEL} reading articles with glossary"})
-    out = os.path.join(ROOT, "CEFR_Article_Book.pdf")
+    doc.set_metadata({"title": f"Articles — {LEVEL} · {BOOK_TITLE}", "author": BOOK_TITLE,
+                      "subject": f"{LEVEL} reading articles with glossary, exercises and "
+                                 f"Writing Task 2 essays"})
+    out = os.path.join(ROOT, OUT_NAME)
     doc.save(out, garbage=3, deflate=True)
     print(f"Article book: {out} ({doc.page_count} pages)")
     doc.close()

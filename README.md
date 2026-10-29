@@ -13,7 +13,7 @@ builders that turn the Listening and Reading test data into print-ready books.
 | `materials/CEFR_Reading_Cover.pdf` | 2 | A3 front + back cover, for printing separately |
 | `materials/cefr-listening-pdfs/` | 57 × 3 | one PDF per listening test, with its answer key |
 | `materials/cefr-reading-pdfs/` | 71 | one PDF per reading test, with its answer key |
-| `materials/CEFR_Article_Book.pdf` | 63 | magazine-style reader: 20 B2 articles with glossary, speaking and essay questions |
+| `materials/Impulse_Article_Book.pdf` | 103 | magazine-style reader for Impulse Learning Center: 20 B2 articles with glossary, exercises and a Writing Task 2 essay |
 
 Each book carries its own covers as the first and last page, scaled from A3 to
 the book's A4 (same 1:√2 portrait shape, so nothing is distorted). The
@@ -83,7 +83,7 @@ It imports the Listening builder for the shared chrome CSS and Edge plumbing.
 
 `build_article_book.py` builds a magazine-style reader from the B2 version of
 the first N articles (default 20; `python build_article_book.py 30` for thirty). Each
-article takes three pages:
+article takes five pages:
 
 - **Opener** — the article's photograph in high-contrast black and white, set in
   one of five layouts that rotate through the book: a colour band across the
@@ -93,10 +93,22 @@ article takes three pages:
   block, its key terms underlined, and a numbered glossary (term and definition,
   in the order the terms appear) on the right, in a panel tinted with that
   article's accent colour.
-- **Questions page** — three speaking questions to discuss with a partner, five
-  of the article's key words to try using, and an essay task with ruled lines to
-  write on. The questions live in `materials/article_questions.json`, keyed by
-  article number and checked against the article's title; edit and rebuild.
+- **Three exercise pages**, in the style of the Writing Task 2 worksheets:
+  1. *Translation* — eight Uzbek sentences to translate into English, two lines
+     each to write on.
+  2. *Shuffled sentences* — the same eight ideas as English chunks in a fixed
+     shuffled order, then a *Useful vocabulary* table (ten English–Uzbek pairs).
+  3. *Ideas → Explanation* — three essay ideas, each with a main idea, prompts,
+     guiding questions and useful language, then the Writing Task 2 question
+     (at least 250 words).
+
+  The exercises live in `materials/article_exercises.json`, keyed by article
+  number and checked against the article's title. Shuffled sentences are stored
+  in the correct order (`chunk / chunk / chunk`) and the builder shuffles them,
+  so the file doubles as an answer key; edit and rebuild.
+
+The book is branded for Impulse Learning Center and names no exam, so it works
+for IELTS and Multilevel classes alike.
 
 The cover and a dodgerblue back cover carry a QR code for the Telegram channel
 [@cefr_impulse](https://t.me/cefr_impulse), drawn as vector so it prints sharp.
