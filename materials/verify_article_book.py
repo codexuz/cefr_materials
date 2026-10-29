@@ -50,9 +50,11 @@ def main():
         tr_t, sh_t, id_t = (tight(pg.get_text()) for pg in (tr, sh, ide))
         if "translation" not in tr_t or "shuffledsentences" not in sh_t or "writingtask2" not in id_t:
             missing.append(f"{i}:labels")
-        for j, (uz, en) in enumerate(ex["sentences"], 1):
+        for j, (uz, en, ru) in enumerate(ex["sentences"], 1):
             if tight(uz) not in tr_t:
                 missing.append(f"{i}:uz{j}")
+            if tight(f"({ru})") not in tr_t:
+                missing.append(f"{i}:ru{j}")
             mixed = A.shuffled(en, f"{i}-{j}")
             if tight("/".join(mixed)) not in sh_t:
                 missing.append(f"{i}:mix{j}")
@@ -71,7 +73,7 @@ def main():
         for pg in (tr, sh, ide):
             if any(b[3] > 793 and b[1] < 800 for b in pg.get_text("blocks")):
                 overflow.append(i)
-    check(not missing, f"every sentence, vocabulary pair, idea and essay printed ({len(missing)} missing)"
+    check(not missing, f"every sentence (Uzbek, Russian, shuffled), vocabulary pair, idea and essay printed ({len(missing)} missing)"
           + ("" if not missing else f": {missing[:5]}"))
     check(not unshuffled, f"every shuffled sentence is out of order ({len(unshuffled)} in order)")
     check(not overflow, f"exercise pages keep inside their text box ({len(overflow)} overflowing)")

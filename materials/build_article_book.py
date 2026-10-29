@@ -14,8 +14,8 @@ five pages:
              pull-quote block, its key terms underlined, and a numbered
              glossary of those terms in a panel tinted with its accent
     exercises three worksheet pages in the style of the centre's Writing
-             Task 2 handouts: (1) translate eight Uzbek sentences into
-             English, (2) rebuild the same ideas from shuffled chunks, with an
+             Task 2 handouts: (1) translate eight Uzbek sentences, each with
+             its Russian in brackets, into English, (2) rebuild the same ideas from shuffled chunks, with an
              English-Uzbek vocabulary table, (3) develop three essay ideas,
              ending on the Writing Task 2 question
 
@@ -544,8 +544,8 @@ def translation_page(art, n, page_no, ex, fit):
     ac, _ = accent(n)
     rows = "".join(
         f'<div class="it"><span class="no" style="color:{ac}">{i}</span><div class="it-b">'
-        f'<p class="uz">{esc(uz)}</p>{write_lines(2)}</div></div>'
-        for i, (uz, _) in enumerate(ex["sentences"], 1))
+        f'<p class="uz">{esc(uz)} <span class="ru">({esc(ru)})</span></p>{write_lines(2)}</div></div>'
+        for i, (uz, _, ru) in enumerate(ex["sentences"], 1))
     inner = ex_head(1, "Translation", "Translate the sentences into English. Try to use "
                     "appropriate vocabulary and linking words.", ac) + rows
     return ex_page(art, n, page_no, "Language practice", f"tr-{n}", inner, fit)
@@ -554,7 +554,7 @@ def translation_page(art, n, page_no, ex, fit):
 def shuffle_page(art, n, page_no, ex, fit):
     ac, _ = accent(n)
     rows = ""
-    for i, (_, en) in enumerate(ex["sentences"], 1):
+    for i, (_, en, _) in enumerate(ex["sentences"], 1):
         mix = '<span class="sl">/</span>'.join(esc(c) for c in shuffled(en, f"{n}-{i}"))
         rows += (f'<div class="it"><span class="no" style="color:{ac}">{i}</span><div class="it-b">'
                  f'<p class="mix">{mix}</p>{write_lines(1)}</div></div>')
@@ -815,6 +815,7 @@ h1.t-white {{ color: #fff; }}
   font-variation-settings: 'wght' 700, 'wdth' 80; }}
 .it-b {{ flex: 1; min-width: 0; }}
 .uz {{ margin: 0; font-size: {K(11.2)}; line-height: {K(15.4)}; color: {INK}; }}
+.uz .ru {{ font-size: {K(10.2)}; color: {GREY}; }}
 .mix {{ margin: 0; font-family: 'Display'; font-size: {K(10.6)}; line-height: {K(15.4)}; color: {INK};
   font-variation-settings: 'wght' 450; }}
 .mix .sl {{ color: {BLUE}; margin: 0 {K(5)}; font-variation-settings: 'wght' 700; }}

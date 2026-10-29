@@ -94,8 +94,8 @@ article takes five pages:
   in the order the terms appear) on the right, in a panel tinted with that
   article's accent colour.
 - **Three exercise pages**, in the style of the Writing Task 2 worksheets:
-  1. *Translation* — eight Uzbek sentences to translate into English, two lines
-     each to write on.
+  1. *Translation* — eight Uzbek sentences, each followed by its Russian in
+     brackets, to translate into English, two lines each to write on.
   2. *Shuffled sentences* — the same eight ideas as English chunks in a fixed
      shuffled order, then a *Useful vocabulary* table (ten English–Uzbek pairs).
   3. *Ideas → Explanation* — three essay ideas, each with a main idea, prompts,
