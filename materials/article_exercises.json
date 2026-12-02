@@ -1,5 +1,5 @@
 {
-  "_note": "Exercises printed after each article in Impulse_Article_Book.pdf, in the style of the Writing Task 2 worksheets: Exercise 1 translates the Uzbek sentences (Russian printed in brackets after each) into English, Exercise 2 rebuilds the same ideas from shuffled chunks (written here in the correct order, separated by ' / '; each sentence is [Uzbek, English chunks, Russian]; the builder shuffles them), Exercise 3 develops three essay ideas, then a vocabulary table and the essay. Keyed by article number; the title is checked against the article so a reorder cannot misattach exercises. Edit freely and rebuild.",
+  "_note": "Exercises printed after each article in Impulse_Article_Book.pdf, in the style of the Writing Task 2 worksheets: Exercise 1 translates the Uzbek sentences (Russian printed in brackets after each) into English, Exercise 2 rebuilds the same ideas from shuffled chunks (written here in the correct order, separated by ' / '; each sentence is [Uzbek, English chunks, Russian]; the builder shuffles them), Exercise 3 develops three essay ideas, then a vocabulary table and the essay. Keyed by article number; the title is checked against the article so a reorder cannot misattach exercises. Edit freely and rebuild. Added for the essay course: essay_type (one of opinion, discussion, problem_solution, positive_negative, adv_disadv; matches a template in essay_toolkit.json), key_translation (model English answers for Exercise 1, in the answer key), paraphrase (hints, a model paraphrase and a model thesis for Exercise 3) and linkers (a gap-fill paragraph with {1}..{6}, its answers in order and two distractors that fit no gap, for Exercise 4).",
   "essay_words": 250,
   "articles": {
     "1": {
@@ -111,7 +111,55 @@
           "explain": "What can governments do to reduce packaging waste? How could these measures encourage companies to change their practices?",
           "language": "introduce stricter regulations; provide financial incentives; ban certain single-use plastics; encourage sustainable practices"
         }
-      ]
+      ],
+      "essay_type": "opinion",
+      "key_translation": [
+        "Because environmental problems are getting worse, many companies are starting to use environmentally friendly packaging materials.",
+        "Plastic packaging causes serious damage to nature because it may not decompose for hundreds of years.",
+        "Eco-friendly packaging helps to reduce the amount of waste and protect natural resources.",
+        "However, producing eco-friendly packaging materials can be more expensive than producing traditional ones.",
+        "Consumers can help to protect the environment by using reusable bags and recyclable packaging.",
+        "Plastic waste pollutes rivers and oceans and harms marine animals.",
+        "Governments should pass laws that encourage companies to use eco-friendly packaging.",
+        "Overall, governments, companies and consumers should work together to protect the environment."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "environmental problems caused by packaging waste",
+            "the damage that packaging does to the environment"
+          ],
+          [
+            "increasingly serious",
+            "more and more worrying"
+          ],
+          [
+            "environmentally friendly packaging",
+            "green / eco-friendly packaging"
+          ],
+          [
+            "the best way to address this issue",
+            "the most effective solution to this problem"
+          ]
+        ],
+        "model": "These days, the damage that packaging waste does to the environment is becoming more and more worrying, and many people think that switching to eco-friendly packaging is the most effective solution.",
+        "thesis": "I partly agree: green packaging is an important step, but it will only work if governments and consumers also reduce waste."
+      },
+      "linkers": {
+        "text": "Plastic packaging is cheap and convenient. {1}, it causes serious damage to the environment. {2} it can take hundreds of years to decompose, much of it ends up in rivers and oceans. {3}, many sea birds and fish die after swallowing small pieces of plastic. {4}, plastic fills landfill sites that are already overcrowded. {5} eco-friendly packaging may cost more to produce, it breaks down naturally and can often be recycled. {6}, governments should encourage businesses to choose greener materials.",
+        "answers": [
+          "However",
+          "Because",
+          "For example",
+          "Furthermore",
+          "Although",
+          "Therefore"
+        ],
+        "distractors": [
+          "Due to",
+          "Such as"
+        ]
+      }
     },
     "2": {
       "title": "Too Much Traffic",
@@ -222,11 +270,59 @@
           "explain": "What makes people choose public transport? Why is investment more effective in the long term?",
           "language": "invest in infrastructure; a reliable alternative; reduce journey times; a long-term solution"
         }
-      ]
+      ],
+      "essay_type": "discussion",
+      "key_translation": [
+        "In big cities, traffic jams are becoming a more serious problem every year.",
+        "Some people think that raising parking fees will discourage drivers from driving into the city centre.",
+        "If driving becomes more expensive, many people will prefer to walk or cycle for short journeys.",
+        "However, such measures may put extra financial pressure on low-income families.",
+        "On the other hand, convenient and inexpensive public transport encourages people to give up their private cars.",
+        "If buses and metro trains do not run frequently, people will go back to their cars anyway.",
+        "Governments should spend more money on new metro lines and bus lanes.",
+        "In my opinion, the most effective solution is to use both approaches together."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "reduce traffic",
+            "ease congestion / cut traffic jams"
+          ],
+          [
+            "make driving more expensive",
+            "increase the cost of using a car"
+          ],
+          [
+            "higher parking fees",
+            "raising the price of parking"
+          ],
+          [
+            "better public transport",
+            "improving buses and trains"
+          ]
+        ],
+        "model": "People disagree about how to ease congestion in cities: some think the answer is to increase the cost of using a car, for example by raising the price of parking, while others believe that improving buses and trains would work better.",
+        "thesis": "Although making driving more expensive can help, I believe that better public transport is the more effective long-term solution."
+      },
+      "linkers": {
+        "text": "Many cities are trying to reduce traffic jams. {1}, London charges drivers a fee to enter the city centre. {2}, the number of cars in the centre has fallen. {3} this policy works, it is unpopular with many drivers. {4} they feel that they are being punished for using their own cars. {5}, a charge alone cannot solve the problem. {6}, cities need fast and reliable public transport.",
+        "answers": [
+          "For example",
+          "As a result",
+          "Although",
+          "This is because",
+          "However",
+          "In addition"
+        ],
+        "distractors": [
+          "Despite",
+          "Such as"
+        ]
+      }
     },
     "3": {
       "title": "Bullying",
-      "essay": "Some people say schools are responsible for preventing bullying, while others believe parents play the bigger role. Discuss both views and give your own opinion.",
+      "essay": "Bullying is a serious problem in many schools around the world. What are the main causes of bullying, and what can be done to reduce it?",
       "sentences": [
         [
           "Bulling, ya’ni tengdoshlar tomonidan tazyiq o‘tkazish, ko‘plab maktablarda hali ham jiddiy muammo bo‘lib qolmoqda.",
@@ -313,31 +409,79 @@
       ],
       "ideas": [
         {
-          "title": "The school's role",
-          "main": "Most bullying happens at school, so schools must prevent it.",
-          "think": "classrooms and breaks; teacher supervision; clear rules; punishments",
-          "explain": "Why are schools in the best position to notice bullying? What rules or programmes can stop it?",
-          "language": "an anti-bullying policy; supervise pupils closely; take disciplinary action; create a safe environment"
+          "title": "Problems at home",
+          "main": "Some children learn aggressive behaviour at home.",
+          "think": "parents as role models; conflict in the family; a lack of attention; learning by imitation",
+          "explain": "How can a difficult home life make a child aggressive? Why do some children copy what they see?",
+          "language": "set a bad example; a lack of attention; learn by imitation; vent their frustration"
         },
         {
-          "title": "The family's role",
-          "main": "Children's behaviour starts at home.",
-          "think": "parents as role models; teaching empathy; aggression at home; spending time together",
-          "explain": "How do parents shape the way children treat others? Why might a child become a bully?",
-          "language": "set a good example; instil values; a lack of attention; learn by imitation"
+          "title": "Weak supervision at school",
+          "main": "Bullying often happens where adults cannot see it.",
+          "think": "breaks and corridors; online messages; large classes; unclear rules",
+          "explain": "Why do bullies choose places without teachers? Why are victims afraid to report it?",
+          "language": "go unnoticed; a lack of supervision; fear of revenge; report an incident"
         },
         {
-          "title": "Working together",
-          "main": "Bullying stops fastest when schools and parents cooperate.",
-          "think": "parent–teacher meetings; sharing information; online bullying at home; support for victims",
-          "explain": "Why can neither side solve the problem alone? How can schools and parents communicate better?",
-          "language": "a joint responsibility; keep parents informed; early intervention; a consistent approach"
+          "title": "Schools and parents working together",
+          "main": "Clear school rules and support from parents can reduce bullying.",
+          "think": "an anti-bullying policy; trained staff; parent–teacher meetings; support for victims",
+          "explain": "Which measures stop bullying fastest? How can schools and parents cooperate?",
+          "language": "an anti-bullying policy; take disciplinary action; early intervention; a joint responsibility"
         }
-      ]
+      ],
+      "essay_type": "problem_solution",
+      "key_translation": [
+        "Bullying, that is, being picked on by other children, is still a serious problem in many schools.",
+        "Children who are bullied often lose their self-confidence and do not want to go to school.",
+        "Schools are responsible for creating a safe environment for students, because bullying most often happens in the classroom and during breaks.",
+        "Teachers should notice the first signs of bullying and take action immediately.",
+        "On the other hand, children first learn how to behave in their families.",
+        "If parents teach their children empathy, the children are less likely to humiliate others.",
+        "In addition, parents should talk to their children regularly and know about their problems.",
+        "To sum up, schools and families must work together to stop bullying."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "a serious problem",
+            "a major issue / a growing concern"
+          ],
+          [
+            "many schools around the world",
+            "schools in many countries"
+          ],
+          [
+            "the main causes",
+            "the main reasons why it happens"
+          ],
+          [
+            "what can be done to reduce it",
+            "how it can be tackled"
+          ]
+        ],
+        "model": "Bullying has become a major concern in schools in many countries. This essay will examine the main reasons why it happens and suggest how it can be tackled.",
+        "thesis": "Bullying is mainly caused by problems at home and a lack of supervision at school, but it can be reduced if schools and parents work together."
+      },
+      "linkers": {
+        "text": "Bullying can have a serious effect on young people. {1}, victims often lose confidence and start to avoid school. {2} some children never tell anyone, the problem can continue for years. {3} they are afraid that the bullies will take revenge. {4}, schools need clear rules and staff who know how to respond. {5}, some schools train older students to support younger ones. {6}, rules alone are not enough, so parents and teachers must keep in close contact.",
+        "answers": [
+          "For example",
+          "Because",
+          "This is because",
+          "Therefore",
+          "Moreover",
+          "However"
+        ],
+        "distractors": [
+          "Due to",
+          "Despite"
+        ]
+      }
     },
     "4": {
       "title": "Growing Old",
-      "essay": "In many countries people are living longer than ever before. What problems does this create for society, and what can be done to solve them?",
+      "essay": "In many countries, people are living longer than ever before. Is this a positive or a negative development?",
       "sentences": [
         [
           "Tibbiyotning rivojlanishi tufayli ko‘plab mamlakatlarda odamlar avvalgidan uzoqroq umr ko‘rmoqda.",
@@ -424,6 +568,13 @@
       ],
       "ideas": [
         {
+          "title": "More time for family and experience",
+          "main": "Longer lives allow older people to share their knowledge and spend time with their families.",
+          "think": "grandparents caring for children; experience at work; volunteering; passing on traditions",
+          "explain": "How do older people contribute to families and communities? Why is their experience valuable?",
+          "language": "pass on their knowledge; play an active role; a valuable source of wisdom; enjoy a long retirement"
+        },
+        {
           "title": "Pressure on the economy",
           "main": "Longer lives mean higher spending on pensions and healthcare.",
           "think": "pension payments; hospital costs; fewer taxpayers; government budgets",
@@ -431,24 +582,61 @@
           "language": "place a strain on; a shrinking workforce; rising healthcare costs; the tax burden"
         },
         {
-          "title": "Loneliness among the elderly",
-          "main": "Many older people live alone and feel cut off from society.",
-          "think": "children moving away; loss of a partner; health problems; new technology",
-          "explain": "Why are older people often lonely? How does this affect their health?",
-          "language": "social isolation; lose touch with; mental well-being; feel left behind"
-        },
-        {
-          "title": "Practical solutions",
-          "main": "Governments and families can help older people stay active and supported.",
-          "think": "later retirement; part-time work; community centres; family care",
-          "explain": "Which solutions reduce costs? Which ones improve older people's lives?",
-          "language": "raise the retirement age; remain economically active; community support; age with dignity"
+          "title": "Loneliness and poor health",
+          "main": "A longer life is not always a healthier or happier one.",
+          "think": "chronic illness; living alone; dependence on carers; loss of a partner",
+          "explain": "Why do many older people need daily care? How does loneliness affect their well-being?",
+          "language": "chronic health conditions; social isolation; depend on others; quality of life"
         }
-      ]
+      ],
+      "essay_type": "positive_negative",
+      "key_translation": [
+        "Thanks to advances in medicine, people in many countries are living longer than before.",
+        "However, an ageing population puts a heavy burden on the state budget.",
+        "Spending on pensions and medical services is rising year after year.",
+        "In addition, the number of young working people is falling, and the economy may face a shortage of workers.",
+        "Many elderly people suffer from loneliness and isolation from society.",
+        "One way to solve this problem is to raise the retirement age gradually.",
+        "Governments should provide affordable medical care and community centres for elderly people.",
+        "At the same time, society can make use of the knowledge and experience of the older generation."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "in many countries",
+            "around the world / in a growing number of nations"
+          ],
+          [
+            "living longer than ever before",
+            "life expectancy has reached record levels"
+          ],
+          [
+            "a positive or a negative development",
+            "a good or a bad thing for society"
+          ]
+        ],
+        "model": "Life expectancy in a growing number of countries has reached record levels, and people disagree about whether this is good or bad for society.",
+        "thesis": "Although an ageing population creates economic challenges, I believe that longer lives are largely a positive development."
+      },
+      "linkers": {
+        "text": "People today can expect to live much longer than their grandparents did. {1}, they often stay healthy and active well into their seventies. {2} this is good news, it also creates challenges. {3}, governments must spend more on pensions and healthcare. {4} there are fewer young people paying taxes, this money is harder to find. {5}, older people have a great deal to offer society. {6}, many of them look after their grandchildren or work as volunteers.",
+        "answers": [
+          "Moreover",
+          "Although",
+          "As a result",
+          "Because",
+          "However",
+          "For instance"
+        ],
+        "distractors": [
+          "Such as",
+          "Because of"
+        ]
+      }
     },
     "5": {
       "title": "Parental Aspirations",
-      "essay": "Some parents believe their children must go to university to have a successful life. Others think practical skills and vocational training are just as valuable. Discuss both views and give your own opinion.",
+      "essay": "Many parents encourage their children to go to university rather than to learn a practical trade. What are the advantages and disadvantages of this?",
       "sentences": [
         [
           "Ko‘plab ota-onalar farzandlarining kelajagi faqat universitet diplomiga bog‘liq, deb hisoblaydi.",
@@ -535,27 +723,75 @@
       ],
       "ideas": [
         {
-          "title": "The benefits of a degree",
-          "main": "University can open doors to professional careers.",
+          "title": "Better career prospects",
+          "main": "A degree can open doors to professional careers.",
           "think": "doctors, lawyers and engineers; higher salaries; critical thinking; international opportunities",
           "explain": "Why do employers value degrees? What skills does university develop?",
           "language": "academic qualifications; career prospects; broaden their horizons; well-paid professions"
         },
         {
-          "title": "The value of practical skills",
-          "main": "Skilled trades are in high demand and pay well.",
-          "think": "electricians and plumbers; a shortage of workers; starting work earlier; no student debt",
-          "explain": "Why are practical skills important for the economy? Why might vocational training be a smarter choice for some students?",
-          "language": "in high demand; hands-on experience; enter the job market; avoid student debt"
+          "title": "Debt and lost years",
+          "main": "University is expensive and not the right path for every young person.",
+          "think": "tuition fees; student loans; graduates without jobs; years without earning",
+          "explain": "Why can a degree be a poor investment for some students? What do they lose by studying for longer?",
+          "language": "student debt; a poor return on investment; delay entering the job market; overqualified graduates"
         },
         {
-          "title": "Respecting the child's choice",
-          "main": "Parents should let children follow their own talents.",
-          "think": "personal interests; stress and pressure; motivation; job satisfaction",
+          "title": "Pressure on the child",
+          "main": "Choosing a path for the child can damage their motivation.",
+          "think": "personal interests; stress and pressure; dropping out; job satisfaction",
           "explain": "What happens when parents choose a career for their children? Why does motivation matter?",
-          "language": "natural aptitude; put pressure on; fulfil their potential; job satisfaction"
+          "language": "put pressure on; natural aptitude; lose motivation; job satisfaction"
         }
-      ]
+      ],
+      "essay_type": "adv_disadv",
+      "key_translation": [
+        "Many parents believe that their children's future depends only on a university degree.",
+        "Higher education can increase the chances of finding a well-paid job.",
+        "In addition, at university students learn to think critically and work independently.",
+        "However, not every child is interested in or suited to academic study.",
+        "Vocational education gives young people practical skills that are in demand on the job market.",
+        "Specialists such as electricians, plumbers and chefs often earn good money.",
+        "Parents should support their children's interests rather than impose their own dreams on them.",
+        "In my opinion, university and vocational education are equally valuable."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "encourage their children",
+            "push their sons and daughters"
+          ],
+          [
+            "go to university",
+            "get a degree / enter higher education"
+          ],
+          [
+            "learn a practical trade",
+            "train for a skilled job"
+          ],
+          [
+            "advantages and disadvantages",
+            "benefits and drawbacks"
+          ]
+        ],
+        "model": "Many parents push their sons and daughters to get a degree instead of training for a skilled job. This essay will examine the benefits and drawbacks of this approach.",
+        "thesis": "A degree can lead to well-paid professional careers, but this pressure also has drawbacks, such as student debt and the risk of choosing the wrong path."
+      },
+      "linkers": {
+        "text": "A university degree can open the door to many careers. {1}, doctors, lawyers and engineers all need a degree. {2}, graduates usually earn more over their lifetime. {3}, university is not the right choice for everyone. {4} a student has no interest in academic subjects, they may lose motivation and drop out. {5}, they may leave with large debts and no qualification. {6}, parents should consider their child's talents before making a decision.",
+        "answers": [
+          "For example",
+          "Moreover",
+          "However",
+          "If",
+          "As a result",
+          "In conclusion"
+        ],
+        "distractors": [
+          "Despite",
+          "Such as"
+        ]
+      }
     },
     "6": {
       "title": "Discrimination against Disability",
@@ -666,11 +902,55 @@
           "explain": "Why might governments hesitate to spend more? How can the costs be kept low?",
           "language": "competing priorities; adapt existing buildings; at a reasonable cost; long-term planning"
         }
-      ]
+      ],
+      "essay_type": "opinion",
+      "key_translation": [
+        "In many cities, it is still difficult for people with disabilities to use public transport.",
+        "The lack of ramps and lifts forces wheelchair users to stay at home.",
+        "Everyone has the right to equal access to education, work and public places.",
+        "If buildings are accessible, people with disabilities can live and work independently.",
+        "This increases their contribution to society and reduces the government's social spending.",
+        "Some people argue that such projects are too expensive.",
+        "However, if new buildings are made accessible at the design stage, the extra costs are much lower.",
+        "Therefore, I fully agree that the government should spend more money in this area."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "the government should spend much more",
+            "the state should invest far more money"
+          ],
+          [
+            "making public transport and buildings accessible",
+            "adapting buses, trains and buildings"
+          ],
+          [
+            "people with disabilities",
+            "disabled people / wheelchair users"
+          ]
+        ],
+        "model": "It is often argued that the state should invest far more money in adapting buses, trains and public buildings so that disabled people can use them.",
+        "thesis": "I completely agree with this view because accessibility gives disabled people independence and benefits society as a whole."
+      },
+      "linkers": {
+        "text": "Many public buildings are still difficult for disabled people to enter. {1}, some underground stations have only stairs and no lifts. {2}, wheelchair users often have to stay at home. {3} adapting old buildings is expensive, new buildings can be made accessible at little extra cost. {4}, accessible design helps other groups too. {5} parents with pushchairs and elderly people also use ramps and lifts. {6}, governments should make accessibility a priority.",
+        "answers": [
+          "For example",
+          "As a result",
+          "Although",
+          "Moreover",
+          "This is because",
+          "Overall"
+        ],
+        "distractors": [
+          "Because of",
+          "Such as"
+        ]
+      }
     },
     "7": {
       "title": "Football Hooligans",
-      "essay": "Some people think fans who behave violently at sporting events should be banned from all matches for life. To what extent do you agree or disagree?",
+      "essay": "Violence by football fans is still a problem in many countries. What problems does this behaviour cause, and what measures could be taken to stop it?",
       "sentences": [
         [
           "Futbol bezorilari sport musobaqalarining obro‘siga jiddiy putur yetkazadi.",
@@ -757,27 +1037,75 @@
       ],
       "ideas": [
         {
-          "title": "Protecting other fans",
-          "main": "Lifetime bans keep stadiums safe for families.",
+          "title": "Danger for ordinary fans",
+          "main": "Violent fans put the safety of other spectators at risk.",
           "think": "children at matches; injuries; fear of violence; empty seats",
           "explain": "Why do ordinary fans deserve protection? How do violent fans affect attendance?",
           "language": "ensure public safety; a family-friendly atmosphere; put lives at risk; drive fans away"
         },
         {
-          "title": "Deterrence",
-          "main": "Strict punishments discourage others from violent behaviour.",
-          "think": "a clear message; examples from other countries; fear of losing access; media coverage",
-          "explain": "Why does a strong punishment change behaviour? Is the threat of a ban enough?",
-          "language": "act as a deterrent; send a clear message; zero tolerance; think twice before"
+          "title": "Damage to the sport",
+          "main": "Hooliganism harms the reputation of football and costs clubs money.",
+          "think": "fines and empty stadiums; damage to property; police costs; a bad image abroad",
+          "explain": "How does violence affect clubs and cities? Who pays for the damage?",
+          "language": "damage the reputation of; impose heavy fines; cause damage to property; a drain on police resources"
         },
         {
-          "title": "A fair punishment",
-          "main": "A ban should match the seriousness of the offence.",
-          "think": "first-time offenders; minor incidents; young fans; education programmes",
-          "explain": "Why might a lifetime ban be unfair for small offences? What alternatives exist?",
-          "language": "a proportionate punishment; first-time offenders; give someone a second chance; a temporary ban"
+          "title": "Stricter measures",
+          "main": "Bans, cameras and better policing can stop violent fans.",
+          "think": "stadium bans; CCTV cameras; separating rival fans; alcohol restrictions",
+          "explain": "Which measures stop violence before it starts? Why do strict punishments work?",
+          "language": "act as a deterrent; a stadium ban; zero tolerance; tighten security"
         }
-      ]
+      ],
+      "essay_type": "problem_solution",
+      "key_translation": [
+        "Football hooligans seriously damage the reputation of sporting competitions.",
+        "Violence at stadiums puts ordinary fans and their children in danger.",
+        "That is why many people believe that violent fans should be banned from stadiums for life.",
+        "Strict punishment will stop other fans from behaving in the same way.",
+        "However, in some cases a lifetime ban may be too harsh a punishment.",
+        "Some fans make a mistake only once and change their behaviour afterwards.",
+        "Clubs should improve their CCTV systems and ticket checks.",
+        "In my opinion, the length of a ban should depend on how serious the offence is."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "violence by football fans",
+            "hooliganism / aggressive behaviour by supporters"
+          ],
+          [
+            "still a problem",
+            "continues to cause trouble"
+          ],
+          [
+            "what problems this behaviour causes",
+            "the negative effects of this behaviour"
+          ],
+          [
+            "measures could be taken to stop it",
+            "steps that would put an end to it"
+          ]
+        ],
+        "model": "Hooliganism continues to cause trouble at football matches in many countries. This essay will discuss the negative effects of this behaviour and suggest steps that would put an end to it.",
+        "thesis": "Violent fans put other spectators in danger and damage the sport's image, but stadium bans and better security can solve the problem."
+      },
+      "linkers": {
+        "text": "Violence at football matches is a serious problem. {1}, families with young children may be too frightened to attend games. {2}, clubs lose money from empty seats. {3} most fans behave well, a small group can spoil the atmosphere for everyone. {4}, technology is helping clubs to tackle the problem, as many stadiums now use cameras to identify troublemakers. {5}, violent incidents in these stadiums have fallen sharply. {6}, strict security and stadium bans are the most effective solutions.",
+        "answers": [
+          "For instance",
+          "In addition",
+          "Although",
+          "However",
+          "As a result",
+          "In conclusion"
+        ],
+        "distractors": [
+          "Despite",
+          "Due to"
+        ]
+      }
     },
     "8": {
       "title": "Travel Troubles",
@@ -888,7 +1216,55 @@
           "explain": "Why do local residents sometimes dislike tourists? How can these problems be reduced?",
           "language": "overtourism; carbon footprint; put pressure on resources; sustainable tourism"
         }
-      ]
+      ],
+      "essay_type": "adv_disadv",
+      "key_translation": [
+        "Today, more people than ever before spend their holidays abroad.",
+        "International tourism brings a large income to the economies of many countries.",
+        "It creates thousands of jobs in hotels, restaurants and transport.",
+        "In addition, travel helps people to understand other cultures better.",
+        "However, too many tourists make everyday life more difficult for local residents.",
+        "Air travel releases large amounts of carbon dioxide into the atmosphere.",
+        "Some historic sites suffer because of the large number of visitors.",
+        "Overall, if tourism is managed properly, it does more good than harm."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "more people than ever",
+            "a record number of people"
+          ],
+          [
+            "travel abroad for their holidays",
+            "go on holiday to other countries"
+          ],
+          [
+            "the benefits of international tourism",
+            "the advantages of foreign travel"
+          ],
+          [
+            "outweigh the problems it causes",
+            "are greater than its drawbacks"
+          ]
+        ],
+        "model": "A record number of people now go on holiday to other countries, which raises the question of whether the advantages of foreign travel are greater than its drawbacks.",
+        "thesis": "I believe that the economic and cultural benefits of international tourism outweigh its problems, as long as it is managed responsibly."
+      },
+      "linkers": {
+        "text": "International tourism brings many benefits. {1}, it creates jobs in hotels, restaurants and shops. {2}, visitors learn about the history and culture of other countries. {3}, tourism also has serious drawbacks. {4} visitors spend money, some popular cities become too crowded for local people. {5}, Venice receives millions of tourists every year. {6}, rents have risen and many residents have moved away.",
+        "answers": [
+          "Firstly",
+          "Furthermore",
+          "However",
+          "While",
+          "For example",
+          "As a result"
+        ],
+        "distractors": [
+          "Because of",
+          "Such as"
+        ]
+      }
     },
     "9": {
       "title": "New Research on Computer Games",
@@ -999,7 +1375,51 @@
           "explain": "Which skills can children develop by playing? How can schools use games?",
           "language": "problem-solving skills; learn in an engaging way; hand–eye coordination; enhance creativity"
         }
-      ]
+      ],
+      "essay_type": "discussion",
+      "key_translation": [
+        "Today, computer games have become one of children's favourite activities.",
+        "Some parents worry that games make children aggressive.",
+        "Sitting in front of a screen for a long time reduces physical activity and harms eyesight.",
+        "In addition, some children become addicted to games and stop paying attention to their studies.",
+        "On the other hand, many games develop logical thinking and problem-solving skills.",
+        "Educational games help children to learn maths and languages in an enjoyable way.",
+        "Online team games teach children to work together.",
+        "In my opinion, the problem is not the games themselves but the amount of time spent on them."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "computer games harm",
+            "video games have a negative effect on"
+          ],
+          [
+            "children's development",
+            "the way young people grow and learn"
+          ],
+          [
+            "help children learn",
+            "support children's education"
+          ]
+        ],
+        "model": "Opinions are divided on video games: some people believe that they have a negative effect on the way young people grow and learn, while others think they can support children's education.",
+        "thesis": "Although too much gaming can be harmful, I believe that games can help children learn when their use is limited."
+      },
+      "linkers": {
+        "text": "Computer games are very popular among children. {1}, many parents worry about the time their children spend playing them. {2} some games are violent, they may make young players more aggressive. {3}, long hours in front of a screen reduce physical activity. {4}, games can also develop useful skills. {5}, strategy games teach children to plan ahead and solve problems. {6}, parents should choose suitable games and set clear time limits.",
+        "answers": [
+          "As a result",
+          "Because",
+          "Moreover",
+          "However",
+          "For example",
+          "In my opinion"
+        ],
+        "distractors": [
+          "Despite",
+          "Such as"
+        ]
+      }
     },
     "10": {
       "title": "Terrorism",
@@ -1110,11 +1530,55 @@
           "explain": "What happens when information is hidden? Why is a free press important?",
           "language": "freedom of the press; accurate information; fuel rumours; hold the authorities accountable"
         }
-      ]
+      ],
+      "essay_type": "discussion",
+      "key_translation": [
+        "The media play an important role in informing the public about important events.",
+        "However, detailed coverage of violent acts can give criminals the attention they want.",
+        "Some experts believe that journalists should not publish the names and photographs of attackers.",
+        "Constant frightening news increases fear and anxiety in society.",
+        "On the other hand, people have the right to know information that concerns their safety.",
+        "If information is hidden, rumours and false reports can spread quickly.",
+        "Journalists should report the facts impartially and responsibly.",
+        "In my opinion, the media should inform the public but should not make criminals famous."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "limit its coverage of violent attacks",
+            "report less about acts of violence"
+          ],
+          [
+            "attackers do not gain publicity",
+            "criminals do not get the attention they want"
+          ],
+          [
+            "the public has a right to full information",
+            "people are entitled to know everything"
+          ]
+        ],
+        "model": "Some people think the media should report less about acts of violence so that criminals do not get the attention they want, while others believe that people are entitled to know everything.",
+        "thesis": "In my view, the media should report the facts in full but avoid giving attackers fame, for example by not publishing their names."
+      },
+      "linkers": {
+        "text": "The media have a duty to inform the public about attacks. {1} rumours spread quickly when people do not receive reliable information. {2}, the way that news is reported matters. {3} journalists repeat an attacker's name again and again, they may give that person the fame they wanted. {4}, some newspapers in New Zealand chose not to print the name of an attacker in 2019. {5}, frightening images can increase fear in society. {6}, journalists should report the facts without making criminals famous.",
+        "answers": [
+          "This is because",
+          "However",
+          "If",
+          "For example",
+          "Furthermore",
+          "Therefore"
+        ],
+        "distractors": [
+          "Due to",
+          "In spite of"
+        ]
+      }
     },
     "11": {
       "title": "Healthy Eating",
-      "essay": "Some people think governments should put a tax on unhealthy food and drinks to improve public health. To what extent do you agree or disagree?",
+      "essay": "Many people in developed countries eat too much unhealthy food. What problems does this cause, and what solutions can you suggest?",
       "sentences": [
         [
           "Noto‘g‘ri ovqatlanish semizlik va yurak kasalliklarining asosiy sabablaridan biridir.",
@@ -1201,27 +1665,75 @@
       ],
       "ideas": [
         {
-          "title": "Changing behaviour through price",
-          "main": "Higher prices can reduce the consumption of unhealthy food.",
-          "think": "sugar taxes; supermarket prices; children's choices; examples from other countries",
-          "explain": "Why does price influence what people buy? Which products should be taxed?",
-          "language": "discourage consumption; a sugar tax; make healthy food more affordable; change eating habits"
+          "title": "Health problems",
+          "main": "A poor diet leads to obesity and serious illness.",
+          "think": "obesity; heart disease; diabetes; children's health",
+          "explain": "Why is a diet high in sugar and fat dangerous? How does it affect children?",
+          "language": "lead to obesity; increase the risk of; a lack of essential nutrients; long-term health problems"
         },
         {
-          "title": "Funding public health",
-          "main": "Tax money can pay for health services and campaigns.",
-          "think": "hospitals; treatment of obesity; sports facilities; school meals",
-          "explain": "How could the money from the tax be used? Why is prevention cheaper than treatment?",
-          "language": "reduce the burden on hospitals; invest in prevention; fund health campaigns; improve public health"
+          "title": "Pressure on health services",
+          "main": "Treating diet-related illness is very expensive.",
+          "think": "hospital costs; long-term treatment; lost working days; taxpayers",
+          "explain": "Who pays for the treatment of diet-related diseases? Why is prevention cheaper?",
+          "language": "place a burden on; rising healthcare costs; invest in prevention; reduce productivity"
         },
         {
-          "title": "Fairness and freedom",
-          "main": "A food tax can be unfair and limit personal choice.",
-          "think": "low-income families; personal freedom; the role of education; food companies",
-          "explain": "Who pays most for the tax? Why do some people think governments should not control diets?",
-          "language": "hit the poorest hardest; personal responsibility; government interference; raise awareness"
+          "title": "Education and price",
+          "main": "Healthy-eating lessons and a tax on sugary products can change habits.",
+          "think": "cooking lessons at school; sugar taxes; clear food labels; cheaper fruit and vegetables",
+          "explain": "Which solution changes habits fastest? Why are children the best place to start?",
+          "language": "raise awareness; a sugar tax; make healthy food more affordable; change eating habits"
         }
-      ]
+      ],
+      "essay_type": "problem_solution",
+      "key_translation": [
+        "An unhealthy diet is one of the main causes of obesity and heart disease.",
+        "Some countries have introduced a tax on sugary drinks and fast food.",
+        "When prices rise, people tend to buy less unhealthy food.",
+        "The money raised from the tax can be used to fund the healthcare system.",
+        "However, such a tax hits low-income families hardest.",
+        "Moreover, a tax alone may not be enough to change people's eating habits.",
+        "Teaching healthy eating in schools is also very important.",
+        "To sum up, the tax is useful, but it should be combined with education."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "many people",
+            "a large number of people"
+          ],
+          [
+            "developed countries",
+            "wealthy / richer nations"
+          ],
+          [
+            "eat too much unhealthy food",
+            "have a poor diet / eat too much junk food"
+          ],
+          [
+            "what solutions can you suggest",
+            "how the problem can be solved"
+          ]
+        ],
+        "model": "Nowadays, a large number of people in wealthy nations have a poor diet. This essay will discuss the problems this causes and suggest how they can be solved.",
+        "thesis": "A poor diet leads to serious illness and puts pressure on health services, but healthy-eating education and taxes on sugary products can help."
+      },
+      "linkers": {
+        "text": "Junk food is cheap, tasty and easy to buy. {1}, many people eat it every day. {2} it is high in sugar and fat, it can lead to obesity and heart disease. {3}, treating these illnesses costs health services billions every year. {4}, there are ways to change people's eating habits. {5}, Mexico introduced a tax on sugary drinks in 2014. {6} the tax was small, sales of these drinks fell noticeably.",
+        "answers": [
+          "As a result",
+          "Because",
+          "Furthermore",
+          "However",
+          "For example",
+          "Although"
+        ],
+        "distractors": [
+          "Despite",
+          "Such as"
+        ]
+      }
     },
     "12": {
       "title": "Food Scares",
@@ -1332,11 +1844,55 @@
           "explain": "Why do people go hungry when there is enough food in the world? What else could help?",
           "language": "unequal distribution; reduce food waste; tackle poverty; a complex problem"
         }
-      ]
+      ],
+      "essay_type": "discussion",
+      "key_translation": [
+        "As the world's population is growing quickly, the demand for food is increasing.",
+        "Genetically modified crops can produce bigger harvests and resist diseases.",
+        "Some of them can grow even in dry regions, which is very important for poor countries.",
+        "That is why some scientists believe that GM food will help to reduce world hunger.",
+        "However, many people are worried that the long-term effects of these products have not been studied enough.",
+        "In addition, genetically modified crops may harm wild plants and insects.",
+        "The main causes of hunger are often not a lack of food but poverty and war.",
+        "In my opinion, GM technology can be used, but only under strict control."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "genetically modified food",
+            "GM crops / food produced with gene technology"
+          ],
+          [
+            "help to end world hunger",
+            "solve the global food shortage"
+          ],
+          [
+            "too risky",
+            "too dangerous / carries serious risks"
+          ]
+        ],
+        "model": "Some people think that GM crops could solve the global food shortage, while others believe that this technology carries serious risks.",
+        "thesis": "I believe that GM food can help to feed the world, but only if it is carefully tested and strictly controlled."
+      },
+      "linkers": {
+        "text": "The world's population is growing quickly. {1}, farmers need to produce more food than ever before. {2}, some GM crops can grow in areas with very little rain. {3} this could help poor countries, many people are worried about the risks. {4} scientists cannot yet be sure about the long-term effects on health. {5}, GM crops may spread into the wild and harm insects. {6}, governments should test these products carefully before allowing them.",
+        "answers": [
+          "As a result",
+          "For example",
+          "Although",
+          "This is because",
+          "Furthermore",
+          "In my opinion"
+        ],
+        "distractors": [
+          "Because of",
+          "Such as"
+        ]
+      }
     },
     "13": {
       "title": "The Dangers of Passive Smoking",
-      "essay": "Some people think smoking should be banned completely because it harms not only smokers but also the people around them. To what extent do you agree or disagree?",
+      "essay": "In many countries, smoking is now banned in public places such as restaurants and offices. Is this a positive or a negative development?",
       "sentences": [
         [
           "Chekish nafaqat chekuvchining, balki uning atrofidagilarning ham sog‘lig‘iga zarar yetkazadi.",
@@ -1430,20 +1986,64 @@
           "language": "second-hand smoke; put others at risk; protect vulnerable groups; serious health problems"
         },
         {
-          "title": "Personal freedom",
-          "main": "Adults should be free to make their own choices.",
-          "think": "legal products; private homes; government control; respect for choice",
-          "explain": "Why do some people say a ban goes too far? Where should the limits of the law be?",
-          "language": "personal freedom; infringe on people's rights; a matter of choice; government interference"
+          "title": "Encouraging smokers to quit",
+          "main": "Smoking bans make it easier for smokers to stop.",
+          "think": "fewer places to smoke; social pressure; fewer young smokers; health campaigns",
+          "explain": "Why do bans reduce the number of cigarettes people smoke? How do they influence young people?",
+          "language": "discourage people from smoking; kick the habit; set a positive example; reduce consumption"
         },
         {
-          "title": "Problems with a total ban",
-          "main": "A complete ban could create new problems.",
-          "think": "the black market; addiction; police resources; lost tax income",
-          "explain": "What might happen if cigarettes became illegal? What could work better than a ban?",
-          "language": "the illegal trade; drive it underground; raise taxes on tobacco; help smokers quit"
+          "title": "Businesses and personal freedom",
+          "main": "Some people feel that bans limit personal choice and hurt businesses.",
+          "think": "bars and cafés losing customers; smoking areas outside; adults' rights; government control",
+          "explain": "Why do some business owners oppose bans? Is a ban a fair limit on personal freedom?",
+          "language": "lose customers; personal freedom; infringe on people's rights; government interference"
         }
-      ]
+      ],
+      "essay_type": "positive_negative",
+      "key_translation": [
+        "Smoking harms the health not only of the smoker but also of the people around them.",
+        "Passive smoking increases the risk of asthma and lung disease in children.",
+        "In many countries, smoking in public places is already banned.",
+        "A complete ban on smoking could significantly reduce the government's healthcare costs.",
+        "However, many people believe that such a ban limits personal freedom.",
+        "In addition, a ban could increase the illegal trade in cigarettes.",
+        "Raising taxes on cigarettes and running warning campaigns may be more effective.",
+        "In my opinion, the right solution is not a complete ban but strict limits on smoking."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "smoking is now banned",
+            "people are no longer allowed to smoke"
+          ],
+          [
+            "public places such as restaurants and offices",
+            "shared spaces like cafés and workplaces"
+          ],
+          [
+            "a positive or a negative development",
+            "a good or a bad change"
+          ]
+        ],
+        "model": "In a growing number of countries, people are no longer allowed to smoke in shared spaces like cafés and workplaces, and many wonder whether this is a good or a bad change.",
+        "thesis": "Although some people see these bans as a limit on personal freedom, I believe they are a clearly positive development."
+      },
+      "linkers": {
+        "text": "Smoking bans in public places were introduced to protect people's health. {1} second-hand smoke can cause serious illnesses, non-smokers need protection. {2}, children who breathe smoky air are more likely to develop asthma. {3}, bans make smoking less socially acceptable. {4}, fewer young people start the habit. {5} some café owners complained that they would lose customers, studies in several countries show that most businesses were not affected. {6}, smoking bans have been a clear success.",
+        "answers": [
+          "Because",
+          "For example",
+          "Moreover",
+          "As a result",
+          "Although",
+          "Overall"
+        ],
+        "distractors": [
+          "Despite",
+          "Such as"
+        ]
+      }
     },
     "14": {
       "title": "A Donor Shortage",
@@ -1554,7 +2154,51 @@
           "explain": "Why might an opt-out system feel unfair? How could the government protect people's choices?",
           "language": "informed consent; violate personal freedom; opt out easily; a public awareness campaign"
         }
-      ]
+      ],
+      "essay_type": "adv_disadv",
+      "key_translation": [
+        "Many countries do not have enough donor organs for transplants.",
+        "Every year, thousands of patients die before a suitable organ becomes available.",
+        "Under a presumed consent system, everyone is automatically considered a donor unless they have decided otherwise.",
+        "This system could increase the number of donors and save many lives.",
+        "In addition, it saves families from having to make a difficult decision at a painful moment.",
+        "However, some people believe that this system ignores a person's own choice.",
+        "Some people who do not know about the system may become donors against their will.",
+        "In my opinion, if the public is well informed, the advantages of this system outweigh its disadvantages."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "everyone is automatically an organ donor",
+            "all citizens are registered as donors by default"
+          ],
+          [
+            "unless they choose to opt out",
+            "unless they decide to withdraw"
+          ],
+          [
+            "the advantages outweigh the disadvantages",
+            "the benefits are greater than the drawbacks"
+          ]
+        ],
+        "model": "In some countries, all citizens are registered as organ donors by default unless they decide to withdraw. This essay will consider whether the benefits of this system are greater than its drawbacks.",
+        "thesis": "I believe that the advantages of an opt-out system outweigh its disadvantages, as long as everyone is clearly informed about it."
+      },
+      "linkers": {
+        "text": "{1} the demand for organs is so high, many patients wait years for a new heart or kidney. {2}, several countries have introduced an opt-out system. {3}, Spain now has one of the highest donation rates in the world. {4} the system saves lives, not everyone supports it. {5} some people believe the state should not make this decision for them. {6} they do not trust the government, they may feel that their rights are being ignored.",
+        "answers": [
+          "Because",
+          "Therefore",
+          "For example",
+          "Although",
+          "This is because",
+          "If"
+        ],
+        "distractors": [
+          "Due to",
+          "Such as"
+        ]
+      }
     },
     "15": {
       "title": "The Benefits of Chocolate",
@@ -1665,7 +2309,51 @@
           "explain": "Which pieces of advice have never changed? How can people find reliable information?",
           "language": "a balanced diet; eat in moderation; reliable sources; common sense"
         }
-      ]
+      ],
+      "essay_type": "opinion",
+      "key_translation": [
+        "In recent years, advice about healthy eating has been changing all the time.",
+        "One year a certain food is called harmful, and the next year it is declared healthy.",
+        "This confuses people, and they stop trusting experts.",
+        "The media often exaggerate the results of small studies.",
+        "In addition, some studies are funded by food companies.",
+        "However, science is constantly developing, so changes in recommendations are natural.",
+        "The basic principles, such as a balanced diet and moderation, have not changed.",
+        "Therefore, I only partly agree with this opinion."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "advice about healthy eating",
+            "guidance on what we should eat"
+          ],
+          [
+            "changes so often",
+            "is revised so frequently"
+          ],
+          [
+            "impossible to know what to believe",
+            "people no longer know whom to trust"
+          ]
+        ],
+        "model": "Some people claim that guidance on what we should eat is revised so frequently that people no longer know whom to trust.",
+        "thesis": "I partly agree: some advice changes too often, but the basic rules of a healthy diet have stayed the same for decades."
+      },
+      "linkers": {
+        "text": "Advice about food often seems to change. {1}, eggs were once said to be bad for the heart, but now they are seen as healthy. {2}, many people feel confused. {3} the media report every new study, small results can sound like major discoveries. {4}, some research is paid for by food companies. {5}, the basic message has not changed: eat a variety of fresh food. {6}, people should trust the general rules rather than the latest headline.",
+        "answers": [
+          "For example",
+          "As a result",
+          "Because",
+          "Moreover",
+          "However",
+          "In my opinion"
+        ],
+        "distractors": [
+          "Despite",
+          "Because of"
+        ]
+      }
     },
     "16": {
       "title": "Climate Change",
@@ -1776,7 +2464,55 @@
           "explain": "How can consumers change company behaviour? How can voters influence policy?",
           "language": "put pressure on; consumer demand; raise awareness; collective action"
         }
-      ]
+      ],
+      "essay_type": "opinion",
+      "key_translation": [
+        "Climate change is one of the most serious problems facing humanity today.",
+        "Factories and large companies produce most greenhouse gas emissions.",
+        "Only governments can limit pollution by passing strict laws.",
+        "However, the everyday choices of millions of people can also make a big difference.",
+        "For example, using public transport and saving electricity reduce a person's carbon footprint.",
+        "In addition, by choosing eco-friendly products, consumers can put pressure on companies.",
+        "At elections, people can support politicians who take the climate problem seriously.",
+        "To sum up, everyone must play their part in the fight against climate change."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "individuals can do little",
+            "ordinary people have little influence"
+          ],
+          [
+            "stop climate change",
+            "tackle global warming"
+          ],
+          [
+            "governments and large companies",
+            "the state and big corporations"
+          ],
+          [
+            "make a real difference",
+            "have a significant effect"
+          ]
+        ],
+        "model": "It is sometimes argued that ordinary people have little influence on global warming and that only the state and big corporations can have a significant effect.",
+        "thesis": "I disagree with this view, because individual choices add up and also push governments and companies to act."
+      },
+      "linkers": {
+        "text": "Large companies produce most of the world's greenhouse gases. {1}, ordinary people also have an important role to play. {2}, cycling to work instead of driving can save more than a tonne of carbon dioxide a year. {3} one person's actions seem small, millions of people together can make a big difference. {4}, consumers can influence companies through what they buy. {5} demand for electric cars has grown, many car makers have invested in them. {6}, both individuals and governments must take action.",
+        "answers": [
+          "However",
+          "For example",
+          "Although",
+          "Moreover",
+          "Because",
+          "In conclusion"
+        ],
+        "distractors": [
+          "Due to",
+          "Such as"
+        ]
+      }
     },
     "17": {
       "title": "Endangered Species",
@@ -1887,7 +2623,51 @@
           "explain": "How can local people earn money from wildlife? Why does this reduce poaching?",
           "language": "wildlife tourism; a source of income; local communities; sustainable development"
         }
-      ]
+      ],
+      "essay_type": "opinion",
+      "key_translation": [
+        "Many animal species are in danger of extinction because of human activity.",
+        "Some people believe that this money should be spent on fighting poverty and disease.",
+        "In their opinion, human lives are more important than animals' lives.",
+        "However, every species plays an important role in the ecosystem.",
+        "For example, bees pollinate plants and help us to grow food.",
+        "In the end, protecting nature also benefits people themselves.",
+        "In addition, ecotourism is becoming a source of income for many local people.",
+        "Therefore, I believe that protecting animals and helping people do not contradict each other."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "money spent on protecting endangered animals",
+            "funds used to save species at risk of extinction"
+          ],
+          [
+            "would be better spent",
+            "should instead be used"
+          ],
+          [
+            "helping people",
+            "solving human problems such as poverty"
+          ]
+        ],
+        "model": "Some people claim that funds used to save species at risk of extinction should instead be used to solve human problems such as poverty.",
+        "thesis": "I disagree, because protecting wildlife also protects the natural systems that people depend on."
+      },
+      "linkers": {
+        "text": "Thousands of species are disappearing because of human activity. {1}, some people argue that the money spent on them should help poor people instead. {2} human needs are urgent, saving animals is also important. {3} every species plays a part in the natural world. {4}, bees pollinate many of the crops that people eat. {5}, wildlife attracts tourists and brings income to local communities. {6}, protecting animals and helping people can go hand in hand.",
+        "answers": [
+          "However",
+          "Although",
+          "This is because",
+          "For example",
+          "Furthermore",
+          "Therefore"
+        ],
+        "distractors": [
+          "Because of",
+          "Despite"
+        ]
+      }
     },
     "18": {
       "title": "Modern Celebrities",
@@ -1998,7 +2778,51 @@
           "explain": "Why do the media focus on celebrities? How could society celebrate real achievements?",
           "language": "genuine achievements; deserve recognition; overshadow; media attention"
         }
-      ]
+      ],
+      "essay_type": "positive_negative",
+      "key_translation": [
+        "Today, many people become famous without having any talent or achievements.",
+        "Social media gives everyone the opportunity to build a large audience.",
+        "Some people see this as a positive development, because fame is now available not only to rich and powerful people.",
+        "Some bloggers use their popularity to promote charity and useful ideas.",
+        "However, young people begin to dream of quick fame instead of hard work and knowledge.",
+        "In addition, many celebrities promote a luxurious lifestyle and spread the wrong values.",
+        "Meanwhile, real heroes such as scientists, doctors and teachers rarely receive attention.",
+        "Overall, I consider this trend to be a negative development."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "become famous",
+            "achieve fame / become celebrities"
+          ],
+          [
+            "without any particular talent or achievement",
+            "without having done anything special"
+          ],
+          [
+            "a positive or a negative development",
+            "a good or a bad trend"
+          ]
+        ],
+        "model": "Nowadays, a growing number of people achieve fame without having done anything special, and it is worth considering whether this is a good or a bad trend.",
+        "thesis": "Although social media has made fame more accessible, I believe this trend is mostly negative because it sends young people the wrong message."
+      },
+      "linkers": {
+        "text": "Thanks to social media, almost anyone can become famous. {1}, some teenagers gain millions of followers simply by posting videos of their daily lives. {2} this seems harmless, it can affect young people's values. {3} many fans start to believe that fame and money come easily. {4}, they may lose interest in studying or working hard. {5}, real achievers such as doctors and scientists rarely appear in the media. {6}, I believe this trend is mainly negative.",
+        "answers": [
+          "For example",
+          "Although",
+          "This is because",
+          "As a result",
+          "Moreover",
+          "Overall"
+        ],
+        "distractors": [
+          "Due to",
+          "Such as"
+        ]
+      }
     },
     "19": {
       "title": "The Right to Die",
@@ -2109,7 +2933,51 @@
           "explain": "What safeguards could protect patients? Why is good care important in this debate?",
           "language": "strict safeguards; a legal framework; medical ethics; palliative care"
         }
-      ]
+      ],
+      "essay_type": "discussion",
+      "key_translation": [
+        "In some countries, patients with incurable diseases have been given the right to decide about the final stage of their lives.",
+        "This issue causes heated debate in medicine, law and ethics.",
+        "Supporters believe that everyone has the right to make decisions about their own life.",
+        "They stress that patients who are suffering greatly should be given a choice.",
+        "Opponents, however, fear that such laws could lead to pressure on vulnerable people.",
+        "Some doctors say that this goes against their duty to save lives.",
+        "Therefore, such laws must include strict safeguards.",
+        "In addition, it is very important to develop high-quality palliative care."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "patients with incurable illnesses",
+            "people who are terminally ill"
+          ],
+          [
+            "the right to make decisions about the end of their own lives",
+            "the freedom to decide how their lives end"
+          ],
+          [
+            "too dangerous to allow",
+            "far too risky to permit"
+          ]
+        ],
+        "model": "People hold different views on whether those who are terminally ill should have the freedom to decide how their lives end, or whether this is far too risky to permit.",
+        "thesis": "In my view, this choice can be allowed, but only with strict safeguards that protect vulnerable patients."
+      },
+      "linkers": {
+        "text": "The right of seriously ill patients to decide how their lives end is a difficult issue. {1}, supporters argue that people should control decisions about their own bodies. {2}, opponents fear that vulnerable patients may feel pressure from others. {3} the law includes strict safeguards, mistakes could happen. {4}, some countries require several doctors to agree before any decision is made. {5}, many experts call for better palliative care. {6} good care reduces pain, fewer patients may want to make this choice.",
+        "answers": [
+          "On the one hand",
+          "On the other hand",
+          "Unless",
+          "For example",
+          "In addition",
+          "Because"
+        ],
+        "distractors": [
+          "Despite",
+          "Such as"
+        ]
+      }
     },
     "20": {
       "title": "All Kinds of Rage",
@@ -2220,7 +3088,55 @@
           "explain": "What can companies and governments do? What can individuals do for themselves?",
           "language": "flexible working hours; green spaces; anger management; take time to relax"
         }
-      ]
+      ],
+      "essay_type": "problem_solution",
+      "key_translation": [
+        "Modern life exposes people to more stress and irritation than before.",
+        "One of the main causes is a heavy workload and long working hours.",
+        "Traffic jams and noise in the city also get on people's nerves.",
+        "In addition, social media encourages people to compare themselves with others all the time.",
+        "As a result, some people react angrily even to small problems.",
+        "To solve this problem, companies can offer their employees flexible working hours.",
+        "Doing sport and spending time in nature help to reduce stress.",
+        "People should also learn to manage their emotions."
+      ],
+      "paraphrase": {
+        "hints": [
+          [
+            "modern life",
+            "today's fast-paced lifestyle"
+          ],
+          [
+            "more stressed and aggressive",
+            "under more pressure and quicker to lose their temper"
+          ],
+          [
+            "the causes of this",
+            "the reasons for this"
+          ],
+          [
+            "what can be done about it",
+            "how the problem could be tackled"
+          ]
+        ],
+        "model": "Many people feel that today's fast-paced lifestyle is putting people under more pressure and making them quicker to lose their temper. This essay will explain the reasons for this and suggest how the problem could be tackled.",
+        "thesis": "Long working hours and constant online pressure are the main causes, but flexible work and healthy habits can reduce stress."
+      },
+      "linkers": {
+        "text": "Many people feel more stressed than their parents did. {1} they often work long hours and check work emails at home. {2}, they have little time to relax. {3}, social media makes people compare their lives with others. {4} small problems can feel overwhelming when people are tired, they may react angrily. {5}, there are simple ways to reduce stress. {6}, a short walk in a park can lower stress levels.",
+        "answers": [
+          "This is because",
+          "As a result",
+          "Moreover",
+          "Because",
+          "However",
+          "For example"
+        ],
+        "distractors": [
+          "Due to",
+          "Despite"
+        ]
+      }
     }
   }
 }

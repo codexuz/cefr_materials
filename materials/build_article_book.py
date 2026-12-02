@@ -58,6 +58,7 @@ BUILD = os.path.join(ROOT, "_build_articles")
 MONO = os.path.join(BUILD, "mono")
 
 EXERCISES_FILE = os.path.join(ROOT, "article_exercises.json")
+TOOLKIT_FILE = os.path.join(ROOT, "essay_toolkit.json")
 TELEGRAM = "cefr_impulse"
 TELEGRAM_URL = f"https://t.me/{TELEGRAM}"
 
@@ -314,6 +315,27 @@ def load_exercises(arts):
     return out, data.get("essay_words", 250)
 
 
+def load_toolkit():
+    with open(TOOLKIT_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# Each essay type has its own colour and text colour, used for its badge on
+# the writing pages and its pages in the toolkit.
+TYPE_COLOURS = {
+    "opinion": (BLUE, "#FFFFFF"),
+    "discussion": ("#FF5B3A", "#FFFFFF"),
+    "problem_solution": ("#16B98F", "#FFFFFF"),
+    "positive_negative": ("#FFC233", "#0E1116"),
+    "adv_disadv": ("#0E1116", "#FFFFFF"),
+}
+
+# Point / Explain / Example / Result and the other sentence roles in the
+# annotated samples: a colour for the tag and a light tint behind the text.
+ROLE_NAMES = {"T": "Topic", "P": "Point", "E": "Explain", "X": "Example", "R": "Result", "O": "Opinion"}
+ROLE_COLOURS = {"P": BLUE, "E": "#FFC233", "X": "#16B98F", "R": "#FF5B3A", "T": "#9AA0AA", "O": "#0E1116"}
+
+
 def credit_line(art):
     c = art["mock_data"].get("imageCredit") or {}
     bits = [b for b in (c.get("creator"), c.get("via"), c.get("license")) if b]
@@ -518,8 +540,8 @@ def write_lines(count):
 
 
 def ex_head(num, name, task, ac):
-    return (f'<div class="ex-h"><i class="bar" style="background:{ac}"></i>'
-            f'<span class="ex-n" style="color:{ac}">Exercise {num}</span>'
+    label = f'<span class="ex-n" style="color:{ac}">Exercise {num}</span>' if num != "" else ""
+    return (f'<div class="ex-h"><i class="bar" style="background:{ac}"></i>{label}'
             f'<span class="ex-t">{esc(name)}</span></div>'
             f'<p class="ex-task"><b>Task:</b> {esc(task)}</p>')
 
@@ -570,26 +592,334 @@ def shuffle_page(art, n, page_no, ex, fit):
     return ex_page(art, n, page_no, "Language practice", f"sh-{n}", inner, fit)
 
 
-def ideas_page(art, n, page_no, ex, essay_words, fit):
+def type_badge(kind, tk, page_of_type):
+    bg, fg = TYPE_COLOURS[kind]
+    return (f'<span class="tbadge" style="background:{bg};color:{fg}">{esc(tk["types"][kind]["name"])}'
+            f'</span><span class="tref">Template · p. {page_of_type[kind]}</span>')
+
+
+def question_box(ex, tk, page_of_type, essay_words, extra=""):
+    return (f'<div class="wt2"><div class="e-label">Writing Task 2<span>· at least '
+            f'{essay_words} words</span>{type_badge(ex["essay_type"], tk, page_of_type)}</div>'
+            f'<p>{esc(ex["essay"])}</p>{extra}</div>')
+
+
+def practice_page(art, n, page_no, ex, tk, page_of_type, essay_words, fit):
+    """Exercise 3 (paraphrase the question, then answer it in one sentence)
+    and Exercise 4 (a linker gap-fill on the article's topic)."""
+    ac, _ = accent(n)
+    p = ex["paraphrase"]
+    hints = "".join(f'<div class="ph-row"><span class="ph-q">{esc(q)}</span>'
+                    f'<span class="ph-arrow">→</span><span class="ph-s">{esc(s)}</span></div>'
+                    for q, s in p["hints"])
+    kind = ex["essay_type"]
+    starter = {"opinion": "I completely / partly agree that … because …",
+               "discussion": "While …, I believe that … because …",
+               "problem_solution": "The main problems are … , but they can be solved by …",
+               "positive_negative": "Although …, I believe this is largely a positive / negative development because …",
+               "adv_disadv": "This has clear advantages, such as …, but also drawbacks, such as …"}[kind]
+    lk = ex["linkers"]
+    box = sorted(lk["answers"] + lk["distractors"], key=str.lower)
+    chips = "".join(f'<span class="chip lk">{esc(w)}</span>' for w in box)
+    gap = lambda m: (f'<span class="gap"><b style="color:{ac}">{m.group(1)}</b></span>')
+    text = re.sub(r"\{(\d)\}", gap, esc(lk["text"]))
+    inner = (ex_head(3, "Paraphrase the question", "Begin your introduction by saying the question "
+                     "again in your own words. The phrases on the right can replace the words on the left.", ac)
+             + f'<div class="pq-q"><span class="pq-l">The question</span>{esc(ex["essay"])}</div>'
+             + f'<div class="ph-tab">{hints}</div>'
+             + f'<p class="sub-l">a) Your paraphrase</p>{write_lines(3)}'
+             + f'<p class="sub-l">b) Your thesis — answer the question in one sentence '
+               f'<span class="starter">{esc(starter)}</span></p>{write_lines(2)}'
+             + '<div class="ex-gap"></div>'
+             + ex_head(4, "Linking words", "Complete the paragraph with linkers from the box. "
+                       "Two of them do not fit any gap.", ac)
+             + f'<div class="lk-box">{chips}</div><p class="lk-text">{text}</p>')
+    return ex_page(art, n, page_no, "Writing skills", f"pr-{n}", inner, fit)
+
+
+def plan_page(art, n, page_no, ex, fit):
+    """Exercise 5: turn each essay idea into a Point → Explain → Example →
+    Result paragraph plan, the formula on the toolkit's second page."""
     ac, _ = accent(n)
     ideas = ""
     for j, idea in enumerate(ex["ideas"], 1):
         chips = "".join(f'<span class="chip">{esc(t.strip())}</span>'
                         for t in idea["language"].split(";"))
+        steps = "".join(
+            f'<div class="pe-row"><span class="pe-tag" style="background:{ROLE_COLOURS[r]};'
+            f'color:{"#0E1116" if r == "E" else "#fff"}">{ROLE_NAMES[r]}</span>'
+            f'<span class="pe-hint">{esc(h)}</span><i class="pe-line"></i></div>'
+            for r, h in (("E", idea["explain"]), ("X", "Think about: " + idea["think"]),
+                         ("R", "So what? What happens because of this?")))
         ideas += (f'<div class="idea"><div class="id-h"><span class="id-n" style="color:{ac}">'
                   f'Idea {j}</span><span class="id-t">{esc(idea["title"])}</span></div>'
-                  f'<p class="id-p"><b>Main idea:</b> {esc(idea["main"])}</p>'
-                  f'<p class="id-p"><b>Think about:</b> {esc(idea["think"])}</p>'
-                  f'<p class="id-p"><b>Your explanation:</b> {esc(idea["explain"])}</p>'
-                  f'<div class="id-l"><span class="try-l">Useful language</span>{chips}</div>'
-                  f'{write_lines(3)}</div>')
-    inner = (ex_head(3, "Ideas → Explanation", "Each statement gives you an essay idea. Explain "
-                     "it in 2–3 sentences, using the questions and the useful language.", ac)
-             + ideas
-             + f'<div class="wt2"><div class="e-label">Writing Task 2<span>· at least '
-               f'{essay_words} words</span></div><p>{esc(ex["essay"])}</p>'
-               f'<p class="rub">{RUBRIC}</p></div>')
-    return ex_page(art, n, page_no, "Writing Task 2", f"id-{n}", inner, fit)
+                  f'<div class="pe-row pe-point"><span class="pe-tag" style="background:{BLUE}">Point</span>'
+                  f'<span class="pe-given">{esc(idea["main"])}</span></div>'
+                  f'{steps}<div class="id-l"><span class="try-l">Useful language</span>{chips}</div></div>')
+    inner = (ex_head(5, "Plan your paragraphs", "Each idea gives you a point. Build it into a paragraph: "
+                     "explain it, prove it with an example, and say what it leads to. Choose your two "
+                     "strongest ideas for the essay.", ac) + ideas)
+    return ex_page(art, n, page_no, "Writing Task 2 · Plan", f"pl-{n}", inner, fit)
+
+
+def fill_frame(text):
+    """Template text with [slots] turned into gaps to write in."""
+    def blank(m):
+        hint = m.group(1)
+        w = max(74, min(250, 40 + 4.6 * len(hint)))
+        return f'<span class="blank" style="min-width:{w:.0f}pt"><i>{esc(hint)}</i></span>'
+    return re.sub(r"\[([^\]]+)\]", blank, esc(text).replace("&#x27;", "'"))
+
+
+def stage_for(n, tk):
+    for i, s in enumerate(tk["stages"], 1):
+        if s["from"] <= n <= s["to"]:
+            return i, s
+    return len(tk["stages"]), tk["stages"][-1]
+
+
+def writing_page(art, n, page_no, ex, tk, page_of_type, essay_words, fit):
+    """The essay itself, with as much help as this point in the book allows:
+    the full template for the first five articles, frames and a paragraph
+    builder for the next five, a plan for the next, then nothing."""
+    ac, _ = accent(n)
+    kind = ex["essay_type"]
+    frame = tk["types"][kind]["frame"]
+    num, stage = stage_for(n, tk)
+    if num == 1:
+        body = "".join(f'<div class="fr"><span class="fr-l">{esc(name)}</span>'
+                       f'<p class="fr-t">{fill_frame(text)}</p></div>' for name, text in frame)
+    elif num == 2:
+        def peer_box(label):
+            rows = "".join(f'<div class="pe-row"><span class="pe-tag" style="background:{ROLE_COLOURS[r]};'
+                           f'color:{"#0E1116" if r == "E" else "#fff"}">{ROLE_NAMES[r]}</span>'
+                           f'<i class="pe-line"></i></div>' for r in "PEXR")
+            return f'<div class="fr"><span class="fr-l">{label}</span>{rows}</div>'
+        body = (f'<div class="fr"><span class="fr-l">{esc(frame[0][0])}</span>'
+                f'<p class="fr-t">{fill_frame(frame[0][1])}</p></div>'
+                + peer_box("Body 1") + peer_box("Body 2")
+                + f'<div class="fr"><span class="fr-l">{esc(frame[3][0])}</span>'
+                  f'<p class="fr-t">{fill_frame(frame[3][1])}</p></div>')
+    elif num == 3:
+        plan = tk["types"][kind]["plan"]
+        body = ('<div class="plan-tab">' + "".join(
+            f'<div class="pt-row"><span class="pt-l">{esc(a)}</span><span class="pt-h">{esc(b)}</span>'
+            f'<i class="pt-line"></i></div>' for a, b in plan) + '</div>'
+            + '<div class="lines">' + write_lines(34) + '</div>')
+    else:
+        body = '<div class="lines">' + write_lines(40) + '</div>'
+    if num <= 2:     # room left under the template: write the finished essay out
+        body += '<p class="sub-l">Your finished essay</p><div class="lines">' + write_lines(30) + '</div>'
+    checks = "".join(f'<div class="ck"><i class="ck-box"></i>{esc(c)}</div>' for c in tk["checklist"])
+    inner = (question_box(ex, tk, page_of_type, essay_words)
+             + f'<div class="stage"><span class="st-n" style="color:{ac}">Stage {num} of 4</span>'
+               f'<span class="st-t">{esc(stage["name"])}</span>'
+               f'<span class="st-h">{esc(stage["how"])}</span></div>'
+             + body
+             + f'<div class="checks"><div class="ck-h">Check your essay</div>{checks}</div>')
+    return ex_page(art, n, page_no, "Writing Task 2", f"wr-{n}", inner, fit)
+
+
+# --------------------------------------------------------------------------- #
+# Essay toolkit
+# --------------------------------------------------------------------------- #
+LINKER_STARTS = ["On the other hand", "On the one hand", "This is because", "For example", "For instance",
+                 "As a result", "In conclusion", "In my opinion", "In addition", "Furthermore", "Moreover",
+                 "Therefore", "Consequently", "However", "Firstly", "Secondly", "Another", "Admittedly",
+                 "Overall", "Although", "While", "If", "One reason is that", "One major advantage",
+                 "The main reason", "The main drawback", "One of the main problems"]
+
+
+def bold_linker(sentence):
+    for w in LINKER_STARTS:
+        if sentence.startswith(w):
+            return f"<b>{esc(w)}</b>{esc(sentence[len(w):])}"
+    return esc(sentence)
+
+
+def tk_page(page_no, label, key, inner, colour, fit, cls=""):
+    k = fit.get(key, {}).get("k", 1)
+    return f"""
+<section class="sheet {cls}">
+  {svg(f'<rect x="{W - 22}" y="0" width="22" height="158" fill="{colour}"/>')}
+  <header class="rhead"><i class="sq" style="background:{colour}"></i>
+    <span class="rt">Essay toolkit</span><span class="rl">{esc(label)}</span></header>
+  <article class="ws" data-fit="{key}" style="--k:{k}">{inner}</article>
+  {folio(page_no)}
+</section>"""
+
+
+def type_chip(kind, tk):
+    bg, fg = TYPE_COLOURS[kind]
+    return f'<span class="tbadge" style="background:{bg};color:{fg}">{esc(tk["types"][kind]["name"])}</span>'
+
+
+def toolkit_intro(tk, exercises, page_of_type, page_no, fit):
+    rows = "".join(
+        f'<div class="wt-row">{type_chip(k, tk)}'
+        f'<div class="wt-c">{"<br>".join(esc(c) for c in tk["types"][k]["cue"])}</div>'
+        f'<div class="wt-d">{esc(tk["types"][k]["task"])}</div>'
+        f'<span class="wt-p">p. {page_of_type[k]}</span></div>' for k in tk["order"])
+    quiz = "".join(
+        f'<div class="qz"><span class="no" style="color:{BLUE}">{i}</span>'
+        f'<p class="qz-q">{esc(exercises[a]["essay"])}</p><span class="qz-a">Type: </span></div>'
+        for i, a in enumerate(tk["quiz_articles"], 1) if a in exercises)
+    inner = (f'<div class="tk-hero"><div class="tk-word">ESSAY<br><span class="acc">TOOL–KIT</span></div>'
+             f'<p class="tk-intro">Writing Task 2 has five common question types. Each one has its own plan. '
+             f'Learn to recognise the type first: then you know how to organise your answer before you '
+             f'write a word. Every essay in this book is labelled with its type and the page of its template.</p></div>'
+             + ex_head("", "Which essay is it?", "Look for these words in the question.", BLUE)
+             + f'<div class="wt-tab">{rows}</div>'
+             + '<div class="ex-gap"></div>'
+             + ex_head("", "Quick check", "Which type is each question? Answers are in the answer key.", BLUE)
+             + quiz)
+    return tk_page(page_no, "Question types", "tk-intro", inner, BLUE, fit)
+
+
+def toolkit_peer(tk, page_no, fit):
+    pe = tk["peer"]
+    roles = ["P", "E", "X", "R"]
+    steps = "".join(
+        f'<div class="pr-step" style="--c:{ROLE_COLOURS[r]}"><span class="pr-l">{i}. {esc(name)}</span>'
+        f'<p>{esc(text)}</p></div>' for i, (r, (name, text)) in enumerate(zip(roles, pe["steps"]), 1))
+    plan = "".join(f'<div class="qp"><span class="qp-l">{esc(a)}</span><span class="qp-t">{esc(b)}</span></div>'
+                   for a, b in pe["plan"])
+    mistakes = "".join(f'<div class="mk"><span class="mk-l">{esc(a)}</span><span class="mk-t">{esc(b)}</span></div>'
+                       for a, b in pe["mistakes"])
+    inner = (f'<div class="pr-hero"><div class="pr-word">P<i>→</i>E<i>→</i>E<i>→</i>R</div>'
+             f'<p class="tk-intro">Point · Explain · Example · Result. Every body paragraph follows this '
+             f'formula. {esc(pe["why"])}</p></div>'
+             + f'<div class="pr-steps">{steps}</div>'
+             + ex_head("", "The four-paragraph plan", "Every essay type uses this shape.", BLUE)
+             + f'<div class="qp-row">{plan}</div>'
+             + '<div class="ex-gap"></div>'
+             + ex_head("", "Five mistakes that cost marks", "Check your essay for these before you finish.", "#FF5B3A")
+             + mistakes)
+    return tk_page(page_no, "Paragraph formula", "tk-peer", inner, BLUE, fit)
+
+
+def toolkit_phrases(tk, page_no, fit):
+    groups = "".join(
+        f'<div class="pg"><div class="pg-h">{esc(title)}</div>'
+        + "".join(f'<div class="pg-r"><b>{esc(p)}</b><span>{esc(e)}</span></div>' for p, e in rows)
+        + '</div>' for title, rows in tk["phrases"])
+    inner = (ex_head("", "Phrases & linkers", "Linking words carry a quarter of your Task 2 score "
+                     "(coherence and cohesion). Use a range of them.", BLUE)
+             + f'<div class="pg-grid">{groups}</div>')
+    return tk_page(page_no, "Phrases & linkers", "tk-phr", inner, BLUE, fit)
+
+
+def show_slots(text):
+    return re.sub(r"\[([^\]]+)\]", lambda m: f'<span class="slot">{esc(m.group(1))}</span>', esc(text))
+
+
+def toolkit_type(kind, tk, page_no, fit):
+    t = tk["types"][kind]
+    bg, fg = TYPE_COLOURS[kind]
+    cues = "".join(f'<span class="cue">“{esc(c)}”</span>' for c in t["cue"])
+    plan = "".join(f'<div class="tp-b"><span class="tp-n" style="background:{bg};color:{fg}">{i}</span>'
+                   f'<span class="tp-l">{esc(a)}</span><span class="tp-t">{esc(b)}</span></div>'
+                   for i, (a, b) in enumerate(t["plan"], 1))
+    frame = "".join(f'<div class="fr"><span class="fr-l">{esc(a)}</span><p class="fr-t">{show_slots(b)}</p></div>'
+                    for a, b in t["frame"])
+    lang = "".join(f'<span class="chip">{esc(l)}</span>' for l in t["language"])
+    inner = (f'<div class="ty-hero" style="background:{bg};color:{fg}"><span class="ty-k">Essay type</span>'
+             f'<div class="ty-n">{esc(t["name"])}</div><div class="ty-cues">{cues}</div>'
+             f'<p class="ty-task">{esc(t["task"])}</p></div>'
+             + f'<div class="pq-q"><span class="pq-l">Example question</span>{esc(t["question"])}</div>'
+             + f'<div class="tp-row">{plan}</div>'
+             + ex_head("", "Template", "Learn this frame. The words in colour are what you write.", bg)
+             + frame
+             + f'<div class="id-l tl"><span class="try-l">Useful language</span>{lang}</div>'
+             + f'<p class="ty-note"><b>Tip.</b> {esc(t["note"])}</p>')
+    return tk_page(page_no, t["name"], f"tk-{kind}", inner, bg, fit)
+
+
+def toolkit_sample(kind, tk, page_no, fit):
+    t = tk["types"][kind]
+    s = t["sample"]
+    bg, _ = TYPE_COLOURS[kind]
+    legend = "".join(f'<span class="lg" style="--c:{ROLE_COLOURS[r]}"><i></i>{ROLE_NAMES[r]}</span>'
+                     for r in ("T", "P", "E", "X", "R", "O"))
+
+    def body(par):
+        return "".join(
+            f'<span class="sn" style="--c:{ROLE_COLOURS[r]};--t:{tint(ROLE_COLOURS[r], 0.16)}">'
+            f'<sup>{r}</sup>{bold_linker(text)}</span> ' for r, text in par)
+    parts = [("Introduction", esc(s["intro"]))] + \
+            [(f"Body {i}", body(p)) for i, p in enumerate(s["body"], 1)] + \
+            [("Conclusion", esc(s["conclusion"]))]
+    essay = "".join(f'<div class="sm"><span class="fr-l">{a}</span><p class="sm-t">{b}</p></div>'
+                    for a, b in parts)
+    words = len(" ".join([s["intro"], s["conclusion"]] + [x for p in s["body"] for _, x in p]).split())
+    inner = (ex_head("", f"Model essay · {t['name']}", "Read how each body paragraph is built. "
+                     "Linking words are in bold.", bg)
+             + f'<div class="pq-q"><span class="pq-l">Question</span>{esc(s["question"])}</div>'
+             + f'<div class="legend">{legend}<span class="wc">{words} words</span></div>'
+             + essay)
+    return tk_page(page_no, f"{t['name']} · model", f"tk-s-{kind}", inner, bg, fit)
+
+
+TOOLKIT_PAGES = 3 + 2 * 5     # intro, formula, phrases, then template + model per type
+
+
+def toolkit_pages(tk, exercises, page_of_type, start, fit):
+    out = (toolkit_intro(tk, exercises, page_of_type, start, fit)
+           + toolkit_peer(tk, start + 1, fit) + toolkit_phrases(tk, start + 2, fit))
+    for kind in tk["order"]:
+        p = page_of_type[kind]
+        out += toolkit_type(kind, tk, p, fit) + toolkit_sample(kind, tk, p + 1, fit)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Answer key
+# --------------------------------------------------------------------------- #
+def sentence_case(chunks):
+    s = " ".join(c.strip() for c in chunks.split(" / "))
+    s = s[0].upper() + s[1:]
+    return s if s[-1] in ".!?" else s + "."
+
+
+def key_block(art, n, ex, tk):
+    tr = "".join(f"<li>{esc(t)}</li>" for t in ex["key_translation"])
+    sh = "".join(f"<li>{esc(sentence_case(en))}</li>" for _, en, _ in ex["sentences"])
+    lk = ex["linkers"]
+    gaps = " · ".join(f"<b>{i}</b> {esc(a)}" for i, a in enumerate(lk["answers"], 1))
+    return (f'<div class="kb"><div class="kb-h"><span class="kb-n" style="color:{accent(n)[0]}">{n:02d}</span>'
+            f'<span class="kb-t">{esc(title_of(art))}</span>{type_chip(ex["essay_type"], tk)}</div>'
+            f'<p class="kb-l">Exercise 1 · Translation (model answers)</p><ol>{tr}</ol>'
+            f'<p class="kb-l">Exercise 2 · Shuffled sentences</p><ol>{sh}</ol>'
+            f'<p class="kb-l">Exercise 3 · Paraphrase and thesis</p>'
+            f'<p class="kb-p">{esc(ex["paraphrase"]["model"])}</p>'
+            f'<p class="kb-p"><i>Thesis:</i> {esc(ex["paraphrase"]["thesis"])}</p>'
+            f'<p class="kb-l">Exercise 4 · Linking words</p>'
+            f'<p class="kb-p">{gaps}<br><span class="kb-x">Not used: {esc(", ".join(lk["distractors"]))}</span></p></div>')
+
+
+def key_pages(arts, exercises, tk, start, fit):
+    out = []
+    quiz = " · ".join(f'<b>{i}</b> {esc(tk["types"][exercises[a]["essay_type"]]["name"])}'
+                      for i, a in enumerate(tk["quiz_articles"], 1) if a in exercises)
+    for pi, i in enumerate(range(0, len(arts), 2)):
+        cols = ""
+        for j in (i, i + 1):
+            if j < len(arts):
+                cols += (f'<article class="kcol" data-fit="key-{j + 1}" style="--k:{fit.get(f"key-{j + 1}", {}).get("k", 1)}">'
+                         f'{key_block(arts[j], j + 1, exercises[j + 1], tk)}</article>')
+        head = (f'<div class="k-hero"><div class="k-word">ANSWER <span class="acc">KEY</span></div>'
+                f'<p class="k-quiz"><span class="kb-l">Toolkit quick check</span>{quiz}</p></div>'
+                if pi == 0 else "")
+        cls = "kwrap first" if pi == 0 else "kwrap"
+        out.append(f"""
+<section class="sheet">
+  {svg(f'<rect x="{W - 22}" y="0" width="22" height="158" fill="{BLUE}"/>')}
+  <header class="rhead"><i class="sq"></i>
+    <span class="rt">Answer key</span><span class="rl">Articles {i + 1}–{min(i + 2, len(arts))}</span></header>
+  <div class="{cls}">{head}<div class="kcols">{cols}</div></div>
+  {folio(start + pi)}
+</section>""")
+    return "".join(out)
 
 
 # --------------------------------------------------------------------------- #
@@ -613,8 +943,8 @@ def back_page(arts):
   {svg(shapes)}
   <div class="bk-kicker"><i class="sq" style="background:#fff"></i>{BOOK_TITLE}</div>
   <div class="bk-word">KEEP<br>READ–<br>ING.</div>
-  <p class="bk-about">{len(arts)} articles, each with a glossary, three exercises and a Writing Task 2
-    essay. More readings, mock tests and exam tips every week on our Telegram channel.</p>
+  <p class="bk-about">{len(arts)} articles, an essay toolkit and a full answer key.
+    More readings, mock tests and exam tips every week on our Telegram channel.</p>
   <div class="bk-tg" style="left:{qx + qs + 28}pt;top:{qy + 14}pt">
     <div class="bk-tg-l">Join us on Telegram</div>
     <div class="bk-tg-h">@{TELEGRAM}</div>
@@ -637,7 +967,7 @@ def cover_page(arts):
         if k == 4:
             tiles += (f'<div class="cv-block" style="left:{x:.1f}pt;top:{y:.1f}pt;width:{gw:.1f}pt;'
                       f'height:{gh}pt"><span class="cbn">{len(arts)}</span>'
-                      f'<span class="cbt">{LEVEL} readings<br>with exercises</span></div>')
+                      f'<span class="cbt">{LEVEL} readings<br>+ essay course</span></div>')
         else:
             tiles += img_box(next(photos, ""), round(x, 1), round(y, 1), round(gw, 1), gh)
     coral, saffron, mint = ACCENTS[0][0], ACCENTS[1][0], ACCENTS[2][0]
@@ -657,12 +987,12 @@ def cover_page(arts):
   <div class="cv-word">ARTI–<br><span class="acc">CLES</span></div>
   <div class="cv-qr" style="left:{W - M - 96}pt;top:226pt;width:96pt">Telegram<br><b>@{TELEGRAM}</b></div>
   {tiles}
-  <div class="cv-foot"><span>{len(arts)} readings · glossary, exercises and an essay</span>
+  <div class="cv-foot"><span>{len(arts)} readings · essay toolkit · answer key</span>
     <span>{LEVEL} · {LEVEL_NAME}</span></div>
 </section>"""
 
 
-def contents_page(arts, page_map):
+def contents_page(arts, page_map, key_start):
     img = mono(source_image(arts[0], 1), 1) if arts else ""
     cx, cy, r = W, 214, 196
     left_half = f"M{cx},{cy - r} A{r},{r} 0 0 0 {cx},{cy + r} Z"
@@ -689,7 +1019,9 @@ def contents_page(arts, page_map):
        + f'<circle cx="{M + 290}" cy="236" r="16" fill="{saffron}"/>')}
   <div class="c-word">CONT–<br><span class="acc">ENTS</span></div>
   <div class="c-note">{len(arts)} articles at {LEVEL} · {LEVEL_NAME}.<br>
-    Each opens on a photograph, comes with a glossary,<br>and ends with three exercises and a Writing Task 2 essay.</div>
+    Start with the essay toolkit. Each article then builds,<br>step by step, to a Writing Task 2 essay.</div>
+  <div class="c-extra"><span class="cx"><b>Essay toolkit</b><i></i><span class="cp">{TOOLKIT_START:02d}</span></span>
+    <span class="cx"><b>Answer key</b><i></i><span class="cp">{key_start}</span></span></div>
   <div class="{list_cls}">{rows}</div>
   {folio(2)}
 </section>"""
@@ -855,6 +1187,178 @@ h1.t-white {{ color: #fff; }}
 .wt2 p.rub {{ font-style: normal; font-family: 'Display'; font-size: {K(8.2)}; line-height: {K(11.4)};
   opacity: .92; }}
 
+/* ---------- writing skills page ---------- */
+.pq-q {{ margin-top: {K(9)}; padding: {K(9)} {K(12)}; border-left: 3pt solid {BLUE}; background: #F3F8FF;
+  font-style: italic; font-size: {K(10.6)}; line-height: {K(15)}; color: {INK}; }}
+.pq-l {{ display: block; font-style: normal; font-family: 'Display'; font-size: {K(7)}; letter-spacing: 1.8pt;
+  text-transform: uppercase; color: {GREY}; margin-bottom: {K(2)}; }}
+.ph-tab {{ margin-top: {K(8)}; }}
+.ph-row {{ display: flex; align-items: baseline; gap: 8pt; padding: {K(3.4)} 0; border-bottom: 0.6pt solid {HAIR}; }}
+.ph-q {{ flex: 0 0 46%; font-size: {K(9.8)}; line-height: {K(13)}; color: {INK}; font-weight: 700; }}
+.ph-arrow {{ flex: none; color: {BLUE}; font-family: 'Display'; font-variation-settings: 'wght' 700; }}
+.ph-s {{ flex: 1; font-family: 'Display'; font-size: {K(9.4)}; line-height: {K(13)}; color: {BODY}; }}
+.sub-l {{ margin: {K(9)} 0 0; font-family: 'Display'; font-size: {K(9.4)}; letter-spacing: 0.4pt; color: {INK};
+  font-variation-settings: 'wght' 600; }}
+.starter {{ display: block; margin-top: {K(2)}; font-family: 'Serif'; font-style: italic; color: {GREY};
+  font-size: {K(9)}; letter-spacing: 0; font-variation-settings: normal; }}
+.ex-gap {{ height: {K(14)}; flex: none; }}
+.lk-box {{ display: flex; flex-wrap: wrap; gap: {K(4)} 6pt; padding: {K(9)} {K(11)}; margin-top: {K(6)};
+  border: 1pt dashed {BLUE}; }}
+.chip.lk {{ font-size: {K(9)}; padding: {K(2)} 8pt {K(1.6)}; }}
+.lk-text {{ margin: {K(9)} 0 0; font-size: {K(10.6)}; line-height: {K(24)}; color: {INK}; text-align: justify; }}
+.gap {{ display: inline-block; min-width: 82pt; border-bottom: 0.8pt solid {INK}; line-height: {K(14)};
+  font-family: 'Display'; font-size: {K(7.4)}; vertical-align: baseline; }}
+
+/* ---------- plan page ---------- */
+.pe-row {{ display: flex; align-items: flex-end; gap: 7pt; margin-top: {K(5)}; }}
+.pe-tag {{ flex: none; width: 50pt; text-align: center; color: #fff; font-family: 'Display';
+  font-size: {K(7.2)}; letter-spacing: 1pt; text-transform: uppercase; padding: {K(2.4)} 0 {K(2)};
+  font-variation-settings: 'wght' 700; }}
+.pe-given {{ font-size: {K(10.4)}; line-height: {K(14)}; color: {INK}; font-weight: 700; }}
+.pe-point {{ align-items: center; }}
+.pe-hint {{ flex: 0 0 34%; font-family: 'Display'; font-size: {K(7.8)}; line-height: {K(10.2)}; color: {GREY}; }}
+.pe-line {{ flex: 1; height: {K(19)}; border-bottom: 0.7pt solid {HAIR}; }}
+.fr .pe-row {{ margin-top: {K(4)}; }}
+.fr .pe-row .pe-line {{ height: {K(22)}; }}
+
+/* ---------- writing page ---------- */
+.ws > .wt2:first-child {{ margin-top: 0; }}
+.wt2 .e-label {{ display: flex; align-items: center; flex-wrap: wrap; gap: 4pt 0; }}
+.tbadge {{ display: inline-block; font-family: 'Display'; font-size: {K(7.6)}; letter-spacing: 1.2pt;
+  text-transform: uppercase; padding: {K(2.2)} 7pt {K(1.8)}; font-variation-settings: 'wght' 700;
+  margin-left: auto; }}
+.wt2 .tbadge {{ outline: 1pt solid rgba(255,255,255,.75); }}
+.tref {{ font-size: {K(7.4)}; letter-spacing: 1pt; margin-left: 8pt; opacity: .9; font-variation-settings: 'wght' 500; }}
+.stage {{ display: flex; align-items: baseline; flex-wrap: wrap; gap: 2pt 9pt; margin: {K(10)} 0 {K(4)};
+  padding-bottom: {K(5)}; border-bottom: 0.7pt solid {INK}; }}
+.st-n {{ font-family: 'Display'; font-size: {K(8.4)}; letter-spacing: 1.8pt; text-transform: uppercase;
+  font-variation-settings: 'wght' 700; }}
+.st-t {{ font-family: 'Display'; font-size: {K(13)}; letter-spacing: 1.6pt; text-transform: uppercase;
+  color: {INK}; font-variation-settings: 'wght' 700; }}
+.st-h {{ flex-basis: 100%; font-style: italic; font-size: {K(9.2)}; line-height: {K(12.6)}; color: {GREY}; }}
+.fr {{ margin-top: {K(7)}; }}
+.fr-l {{ display: block; font-family: 'Display'; font-size: {K(7.2)}; letter-spacing: 1.8pt; text-transform: uppercase;
+  color: {GREY}; font-variation-settings: 'wght' 600; }}
+.fr-t {{ margin: {K(1)} 0 0; font-size: {K(10.4)}; line-height: {K(25)}; color: {INK}; }}
+.blank {{ display: inline-block; border-bottom: 0.8pt solid {INK}; line-height: {K(12)}; vertical-align: baseline;
+  margin: 0 2pt; }}
+.blank i {{ font-family: 'Display'; font-style: normal; font-size: {K(6.6)}; color: {GREY_SOFT}; letter-spacing: 0.4pt; }}
+.plan-tab {{ margin-top: {K(6)}; }}
+.pt-row {{ display: flex; align-items: flex-end; gap: 8pt; padding-top: {K(3)}; }}
+.pt-l {{ flex: none; width: 68pt; font-family: 'Display'; font-size: {K(8)}; letter-spacing: 1pt;
+  text-transform: uppercase; color: {INK}; font-variation-settings: 'wght' 700; }}
+.pt-h {{ flex: 0 0 34%; font-family: 'Display'; font-size: {K(7.6)}; line-height: {K(10)}; color: {GREY}; }}
+.pt-line {{ flex: 1; height: {K(20)}; border-bottom: 0.7pt solid {HAIR}; }}
+.lines {{ flex: 1; min-height: 0; overflow: hidden; margin-top: {K(4)}; }}
+.checks {{ margin-top: auto; padding-top: {K(8)}; display: grid; grid-template-columns: 1fr 1fr; gap: {K(2.6)} 16pt; }}
+.ck-h {{ grid-column: 1 / -1; font-family: 'Display'; font-size: {K(8.4)}; letter-spacing: 1.8pt; text-transform: uppercase;
+  color: {INK}; font-variation-settings: 'wght' 700; border-top: 0.7pt solid {INK}; padding-top: {K(6)}; }}
+.ck {{ display: flex; gap: 6pt; align-items: flex-start; font-family: 'Display'; font-size: {K(8)};
+  line-height: {K(10.6)}; color: {BODY}; }}
+.ck-box {{ flex: none; width: 8pt; height: 8pt; border: 0.9pt solid {BLUE}; margin-top: 1pt; }}
+
+/* ---------- toolkit ---------- */
+.tk-hero, .pr-hero {{ display: flex; gap: 18pt; align-items: flex-end; padding-bottom: {K(12)}; }}
+.tk-word {{ flex: none; font-family: 'Display'; font-size: {K(60)}; line-height: {K(54)}; letter-spacing: -1.4pt;
+  color: {INK}; font-variation-settings: 'wght' 700, 'wdth' 76; }}
+.tk-intro {{ margin: 0; font-style: italic; font-size: {K(10.6)}; line-height: {K(15.4)}; color: {BODY}; }}
+.wt-tab {{ margin-top: {K(4)}; }}
+.wt-row {{ display: flex; align-items: baseline; gap: 10pt; padding: {K(6)} 0; border-bottom: 0.6pt solid {HAIR}; }}
+.wt-row .tbadge {{ flex: none; width: 122pt; margin-left: 0; text-align: center; }}
+.wt-c {{ flex: 0 0 34%; font-style: italic; font-size: {K(9.4)}; line-height: {K(12.6)}; color: {INK}; }}
+.wt-d {{ flex: 1; font-family: 'Display'; font-size: {K(8.6)}; line-height: {K(11.6)}; color: {BODY}; }}
+.wt-p {{ flex: none; font-family: 'Display'; font-size: {K(8.6)}; color: {BLUE}; font-variation-settings: 'wght' 700; }}
+.qz {{ display: flex; gap: 10pt; align-items: baseline; padding: {K(4.4)} 0; border-bottom: 0.6pt solid {HAIR}; }}
+.qz .no {{ font-size: {K(12)}; }}
+.qz-q {{ flex: 1; margin: 0; font-size: {K(9.2)}; line-height: {K(12.6)}; color: {INK}; }}
+.qz-a {{ flex: none; width: 110pt; font-family: 'Display'; font-size: {K(7.6)}; letter-spacing: 1pt;
+  text-transform: uppercase; color: {GREY}; border-bottom: 0.7pt solid {INK}; padding-bottom: 1pt; }}
+.pr-word {{ flex: none; font-family: 'Display'; font-size: {K(66)}; line-height: {K(60)}; color: {INK};
+  font-variation-settings: 'wght' 700, 'wdth' 76; letter-spacing: -1pt; }}
+.pr-word i {{ font-style: normal; color: {BLUE}; font-size: {K(40)}; margin: 0 2pt; }}
+.pr-steps {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin-bottom: {K(14)}; }}
+.pr-step {{ border-top: 5pt solid var(--c); padding: {K(7)} {K(6)} 0; }}
+.pr-l {{ font-family: 'Display'; font-size: {K(9)}; letter-spacing: 1.4pt; text-transform: uppercase;
+  color: var(--c); font-variation-settings: 'wght' 700; }}
+.pr-step p {{ margin: {K(4)} 0 0; font-size: {K(9.6)}; line-height: {K(13.4)}; color: {INK}; }}
+.qp-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin-top: {K(8)}; }}
+.qp {{ background: #F3F8FF; padding: {K(8)}; border-left: 3pt solid {BLUE}; }}
+.qp-l {{ display: block; font-family: 'Display'; font-size: {K(8.4)}; letter-spacing: 1pt; text-transform: uppercase;
+  color: {INK}; font-variation-settings: 'wght' 700; }}
+.qp-t {{ display: block; margin-top: {K(3)}; font-size: {K(9)}; line-height: {K(12.4)}; color: {BODY}; }}
+.mk {{ display: flex; gap: 12pt; padding: {K(6)} 0; border-bottom: 0.6pt solid {HAIR}; align-items: baseline; }}
+.mk-l {{ flex: none; width: 128pt; font-family: 'Display'; font-size: {K(9.4)}; color: #FF5B3A;
+  font-variation-settings: 'wght' 700; }}
+.mk-t {{ flex: 1; font-size: {K(9.6)}; line-height: {K(13.4)}; color: {BODY}; }}
+.pg-grid {{ columns: 2; column-gap: 20pt; margin-top: {K(8)}; }}
+.pg {{ break-inside: avoid; margin-bottom: {K(10)}; }}
+.pg-h {{ font-family: 'Display'; font-size: {K(9.6)}; letter-spacing: 1.4pt; text-transform: uppercase;
+  color: {BLUE}; font-variation-settings: 'wght' 700; border-bottom: 1.4pt solid {BLUE}; padding-bottom: {K(3)};
+  margin-bottom: {K(2)}; }}
+.pg-r {{ padding: {K(2.6)} 0; border-bottom: 0.5pt solid {HAIR}; }}
+.pg-r b {{ display: block; font-size: {K(9.6)}; line-height: {K(12.4)}; color: {INK}; }}
+.pg-r span {{ display: block; font-style: italic; font-size: {K(8.6)}; line-height: {K(11.6)}; color: {GREY}; }}
+.ty-hero {{ padding: {K(14)} {K(16)}; }}
+.ty-k {{ font-family: 'Display'; font-size: {K(8)}; letter-spacing: 2.4pt; text-transform: uppercase; opacity: .85; }}
+.ty-n {{ font-family: 'Display'; font-size: {K(40)}; line-height: {K(42)}; font-variation-settings: 'wght' 700, 'wdth' 80;
+  letter-spacing: -0.6pt; }}
+.ty-cues {{ margin-top: {K(4)}; }}
+.cue {{ display: inline-block; margin-right: 10pt; font-style: italic; font-size: {K(10.4)}; line-height: {K(14)}; }}
+.ty-task {{ margin: {K(6)} 0 0; font-family: 'Display'; font-size: {K(9.6)}; line-height: {K(12.6)}; }}
+.tp-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin: {K(10)} 0 {K(10)}; }}
+.tp-b {{ border-top: 0.7pt solid {INK}; padding-top: {K(6)}; }}
+.tp-n {{ display: inline-block; width: 16pt; height: 16pt; line-height: 16pt; text-align: center; border-radius: 50%;
+  font-family: 'Display'; font-size: {K(8.6)}; font-variation-settings: 'wght' 700; margin-right: 5pt; }}
+.tp-l {{ font-family: 'Display'; font-size: {K(8.6)}; letter-spacing: 1pt; text-transform: uppercase; color: {INK};
+  font-variation-settings: 'wght' 700; }}
+.tp-t {{ display: block; margin-top: {K(4)}; font-size: {K(8.8)}; line-height: {K(12)}; color: {BODY}; }}
+.slot {{ font-family: 'Display'; font-size: {K(9.2)}; color: {BLUE}; font-variation-settings: 'wght' 600;
+  background: #EEF6FF; padding: 0 1pt; }}
+.slot::before {{ content: '['; color: {GREY_SOFT}; }}
+.slot::after {{ content: ']'; color: {GREY_SOFT}; }}
+.id-l.tl {{ margin-top: {K(10)}; }}
+.ty-note {{ margin: {K(9)} 0 0; font-size: {K(9.4)}; line-height: {K(13)}; color: {BODY}; padding: {K(7)} {K(10)};
+  background: {PAPER}; }}
+.legend {{ display: flex; flex-wrap: wrap; gap: 4pt 12pt; margin: {K(9)} 0 {K(2)}; align-items: center;
+  font-family: 'Display'; font-size: {K(7.6)}; letter-spacing: 1pt; text-transform: uppercase; color: {BODY}; }}
+.lg i {{ display: inline-block; width: 9pt; height: 9pt; background: var(--c); margin-right: 4pt; vertical-align: -1pt; }}
+.wc {{ margin-left: auto; color: {GREY}; }}
+.sm {{ margin-top: {K(8)}; }}
+.sm-t {{ margin: {K(2)} 0 0; font-size: {K(11)}; line-height: {K(19)}; color: {INK}; text-align: justify; }}
+.sn {{ background: var(--t); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1pt 1pt; }}
+.sn sup {{ font-family: 'Display'; font-size: {K(6.4)}; color: var(--c); font-variation-settings: 'wght' 700;
+  margin-right: 2pt; }}
+
+/* ---------- answer key ---------- */
+.kwrap {{ position: absolute; left: {M}pt; top: 82pt; width: {W - 2 * M}pt; height: 710pt; display: flex;
+  flex-direction: column; }}
+.k-hero {{ padding-bottom: 10pt; margin-bottom: 8pt; border-bottom: 0.7pt solid {INK}; }}
+.k-word {{ font-family: 'Display'; font-size: 44pt; line-height: 46pt; letter-spacing: -1pt; color: {INK};
+  font-variation-settings: 'wght' 700, 'wdth' 76; }}
+.k-quiz {{ margin: 6pt 0 0; font-family: 'Display'; font-size: 8.4pt; line-height: 12pt; color: {BODY}; }}
+.k-quiz b {{ color: {BLUE}; }}
+.kcols {{ flex: 1; min-height: 0; display: flex; gap: 20pt; }}
+.kcol {{ flex: 1; min-width: 0; overflow: hidden; }}
+.kb-h {{ display: flex; align-items: baseline; gap: 7pt; padding-bottom: {K(5)}; border-bottom: 1.4pt solid {INK}; }}
+.kb-n {{ font-family: 'Display'; font-size: {K(18)}; font-variation-settings: 'wght' 700, 'wdth' 80; }}
+.kb-t {{ flex: 1; font-family: 'Display'; font-size: {K(10.6)}; letter-spacing: 1pt; text-transform: uppercase;
+  color: {INK}; font-variation-settings: 'wght' 700; }}
+.kb-h .tbadge {{ margin-left: 0; font-size: {K(6.4)}; }}
+.kb-l {{ display: block; margin: {K(7)} 0 {K(2)}; font-family: 'Display'; font-size: {K(7.4)}; letter-spacing: 1.4pt;
+  text-transform: uppercase; color: {BLUE}; font-variation-settings: 'wght' 700; }}
+.kcol ol {{ margin: 0; padding-left: 14pt; font-size: {K(8.4)}; line-height: {K(11.6)}; color: {BODY}; }}
+.kcol li {{ margin-bottom: {K(1.4)}; }}
+.kb-p {{ margin: 0 0 {K(3)}; font-size: {K(8.4)}; line-height: {K(11.6)}; color: {BODY}; }}
+.kb-p b {{ color: {BLUE}; font-family: 'Display'; }}
+.kb-x {{ color: {GREY}; font-style: italic; }}
+
+/* ---------- contents extras ---------- */
+.c-extra {{ position: absolute; left: {M}pt; top: 338pt; width: 300pt; display: flex; flex-direction: column; gap: 6pt; }}
+.cx {{ display: flex; align-items: baseline; gap: 8pt; font-family: 'Display'; font-size: 10.4pt;
+  text-transform: uppercase; letter-spacing: 0.6pt; color: {INK}; }}
+.cx b {{ font-variation-settings: 'wght' 700; font-weight: normal; }}
+.cx i {{ flex: 1; border-bottom: 0.8pt dotted {GREY_SOFT}; }}
+
 /* ---------- back cover ---------- */
 .sheet.back {{ background: {BLUE}; }}
 .bk-kicker {{ position: absolute; left: {M}pt; top: 124pt; font-family: 'Display'; font-size: 8.6pt;
@@ -947,23 +1451,35 @@ def wrap(body, script=False):
             f'<body>{body}{FIT_JS if script else ""}</body></html>')
 
 
-PAGES_PER_ARTICLE = 5        # opener, reading, three exercise pages
+# opener, reading, translation, shuffled sentences, writing skills, plan, essay
+PAGES_PER_ARTICLE = 7
+TOOLKIT_START = 3
 
 
-def page_map_for(arts):
-    return [3 + PAGES_PER_ARTICLE * i for i in range(len(arts))]
+def layout(arts, tk):
+    """Every page number the book needs, worked out before anything renders."""
+    first = TOOLKIT_START + TOOLKIT_PAGES
+    pm = [first + PAGES_PER_ARTICLE * i for i in range(len(arts))]
+    page_of_type = {k: TOOLKIT_START + 3 + 2 * i for i, k in enumerate(tk["order"])}
+    key_start = first + PAGES_PER_ARTICLE * len(arts)
+    key_count = (len(arts) + 1) // 2
+    return pm, page_of_type, key_start, key_count
 
 
 def book_body(arts, fit):
-    pm = page_map_for(arts)
+    tk = load_toolkit()
+    pm, page_of_type, key_start, _ = layout(arts, tk)
     exercises, essay_words = load_exercises(arts)
-    out = cover_page(arts) + contents_page(arts, pm)
+    out = (cover_page(arts) + contents_page(arts, pm, key_start)
+           + toolkit_pages(tk, exercises, page_of_type, TOOLKIT_START, fit))
     for i, a in enumerate(arts):
         n, p, ex = i + 1, pm[i], exercises[i + 1]
         out += (opener_page(a, n, p) + reading_page(a, n, p + 1, fit)
                 + translation_page(a, n, p + 2, ex, fit) + shuffle_page(a, n, p + 3, ex, fit)
-                + ideas_page(a, n, p + 4, ex, essay_words, fit))
-    return out + back_page(arts)
+                + practice_page(a, n, p + 4, ex, tk, page_of_type, essay_words, fit)
+                + plan_page(a, n, p + 5, ex, fit)
+                + writing_page(a, n, p + 6, ex, tk, page_of_type, essay_words, fit))
+    return out + key_pages(arts, exercises, tk, key_start, fit) + back_page(arts)
 
 
 def measure(arts):
@@ -1023,12 +1539,22 @@ def main():
     L.edge_pdf(html, raw)
 
     doc = pymupdf.open(raw)
-    pm = page_map_for(arts)
-    toc = [[1, "Cover", 1], [1, "Contents", 2]]
+    tk = load_toolkit()
+    pm, page_of_type, key_start, _ = layout(arts, tk)
+    toc = [[1, "Cover", 1], [1, "Contents", 2],
+           [1, "Essay toolkit", TOOLKIT_START],
+           [2, "Which essay is it?", TOOLKIT_START],
+           [2, "Paragraph formula", TOOLKIT_START + 1],
+           [2, "Phrases & linkers", TOOLKIT_START + 2]]
+    for kind in tk["order"]:
+        toc.append([2, tk["types"][kind]["name"], page_of_type[kind]])
     for i, a in enumerate(arts):
         toc.append([1, f"{i + 1:02d} {title_of(a)}", pm[i]])
         toc.append([2, "Exercises", pm[i] + 2])
-        toc.append([2, "Writing Task 2", pm[i] + 4])
+        toc.append([2, "Writing skills", pm[i] + 4])
+        toc.append([2, "Plan", pm[i] + 5])
+        toc.append([2, "Writing Task 2", pm[i] + 6])
+    toc.append([1, "Answer key", key_start])
     toc.append([1, "Back cover", doc.page_count])
     doc.set_toc(toc)
     doc.set_metadata({"title": f"Articles — {LEVEL} · {BOOK_TITLE}", "author": BOOK_TITLE,

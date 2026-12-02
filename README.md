@@ -13,7 +13,7 @@ builders that turn the Listening and Reading test data into print-ready books.
 | `materials/CEFR_Reading_Cover.pdf` | 2 | A3 front + back cover, for printing separately |
 | `materials/cefr-listening-pdfs/` | 57 × 3 | one PDF per listening test, with its answer key |
 | `materials/cefr-reading-pdfs/` | 71 | one PDF per reading test, with its answer key |
-| `materials/Impulse_Article_Book.pdf` | 103 | magazine-style reader for Impulse Learning Center: 20 B2 articles with glossary, exercises and a Writing Task 2 essay |
+| `materials/Impulse_Article_Book.pdf` | 166 | reader and essay course for Impulse Learning Center: essay toolkit, 20 B2 articles with glossary, five exercises and a Writing Task 2 essay each, and an answer key |
 
 Each book carries its own covers as the first and last page, scaled from A3 to
 the book's A4 (same 1:√2 portrait shape, so nothing is distorted). The
@@ -81,31 +81,54 @@ It imports the Listening builder for the shared chrome CSS and Edge plumbing.
 
 ## The article reader
 
-`build_article_book.py` builds a magazine-style reader from the B2 version of
-the first N articles (default 20; `python build_article_book.py 30` for thirty). Each
-article takes five pages:
+`build_article_book.py` builds a reader and Writing Task 2 course from the B2
+version of the first N articles (default 20; `python build_article_book.py 30`
+for thirty). It has three parts.
+
+**Essay toolkit (13 pages, at the front).** *Which essay is it?* maps question
+wording to the five Task 2 types, with a ten-question quiz drawn from the
+book's own essays; then the Point → Explain → Example → Result paragraph
+formula, the four-paragraph plan and five common mistakes; a phrase and linker
+bank; and for each type a template page (plan, fill-in frame, useful language)
+facing a model essay whose body sentences are tinted by role. The Problem–Solution,
+Advantages–Disadvantages and Discussion templates, phrases and models come from
+*Essay Templates.docx*; Opinion and Positive/Negative follow the same pattern.
+All of it lives in `materials/essay_toolkit.json`.
+
+**Twenty articles, seven pages each.**
 
 - **Opener** — the article's photograph in high-contrast black and white, set in
-  one of five layouts that rotate through the book: a colour band across the
-  photo, a giant serif initial behind it, a rotated title on a vertical strip, a
-  circle split between photo and colour, and a photo grid with a title block.
-- **Reading page** — the text opened by a giant initial, a solid pull-quote
-  block, its key terms underlined, and a numbered glossary (term and definition,
-  in the order the terms appear) on the right, in a panel tinted with that
-  article's accent colour.
-- **Three exercise pages**, in the style of the Writing Task 2 worksheets:
-  1. *Translation* — eight Uzbek sentences, each followed by its Russian in
-     brackets, to translate into English, two lines each to write on.
-  2. *Shuffled sentences* — the same eight ideas as English chunks in a fixed
-     shuffled order, then a *Useful vocabulary* table (ten English–Uzbek pairs).
-  3. *Ideas → Explanation* — three essay ideas, each with a main idea, prompts,
-     guiding questions and useful language, then the Writing Task 2 question
-     (at least 250 words).
+  one of five layouts that rotate through the book.
+- **Reading page** — the text with a giant initial, a pull-quote block, its key
+  terms underlined, and a numbered glossary in a panel tinted with the article's
+  accent colour.
+- **Exercise 1 · Translation** — eight Uzbek sentences, each with its Russian in
+  brackets, to translate into English.
+- **Exercise 2 · Shuffled sentences** — the same ideas as English chunks in a
+  fixed shuffled order, plus a ten-word vocabulary table.
+- **Exercises 3–4 · Writing skills** — paraphrase the essay question (with
+  synonym hints) and write a one-sentence thesis; then a linker gap-fill on the
+  article's topic, with two decoy linkers that fit no gap.
+- **Exercise 5 · Plan** — three essay ideas, each built out as Point → Explain →
+  Example → Result.
+- **Writing Task 2** — the question with its type badge and the page of its
+  template, then help that fades across the book: articles 1–5 fill the whole
+  template, 6–10 fill the introduction and conclusion frames and build the body
+  paragraphs step by step, 11–15 get a plan only, 16–20 write unaided. Every
+  essay ends with a seven-point self-check.
 
-  The exercises live in `materials/article_exercises.json`, keyed by article
-  number and checked against the article's title. Shuffled sentences are stored
-  in the correct order (`chunk / chunk / chunk`) and the builder shuffles them,
-  so the file doubles as an answer key; edit and rebuild.
+The twenty essays cover the five types 5 / 5 / 4 / 3 / 3 (Opinion, Discussion,
+Problem–Solution, Advantages–Disadvantages, Positive/Negative), and articles
+1–5 take one of each, so every type is met first with the full template.
+
+**Answer key (10 pages, at the back)** — model translations, the unshuffled
+sentences, a model paraphrase and thesis, the linker answers and the quiz.
+
+The exercises live in `materials/article_exercises.json`, keyed by article
+number and checked against the article's title. Shuffled sentences are stored
+in the correct order (`chunk / chunk / chunk`) and the builder shuffles them;
+`essay_type` names the essay's toolkit template. Edit either JSON file and
+rebuild.
 
 The book is branded for Impulse Learning Center and names no exam, so it works
 for IELTS and Multilevel classes alike.
